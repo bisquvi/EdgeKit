@@ -66,7 +66,3 @@ All tasks, history records, and settings are stored locally on your machine:
 ```
 
 `edgeNotes` runs completely offline with no network requests, no external accounts, and no telemetry.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
