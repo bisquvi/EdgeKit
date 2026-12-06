@@ -1,0 +1,146 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Common -->
+    <sys:String x:Key="Str_AppTitle">edgeNotes</sys:String>
+    <sys:String x:Key="Str_Today">Bugün</sys:String>
+    <sys:String x:Key="Str_PinnedBadge">Üstte</sys:String>
+    <sys:String x:Key="Str_Close">Kapat</sys:String>
+    <sys:String x:Key="Str_Cancel">İptal</sys:String>
+    <sys:String x:Key="Str_Save">Kaydet</sys:String>
+    <sys:String x:Key="Str_Edit">Düzenle</sys:String>
+    <sys:String x:Key="Str_Delete">Sil</sys:String>
+    <sys:String x:Key="Str_Error">Hata</sys:String>
+    <sys:String x:Key="Str_DeletedSuffix">(Silindi)</sys:String>
+    <sys:String x:Key="Str_UnitHourShort">sa</sys:String>
+    <sys:String x:Key="Str_UnitMinuteShort">dk</sys:String>
+    <sys:String x:Key="Str_UnitDay">gün</sys:String>
+
+    <!-- Widget Header & Context Menu -->
+    <sys:String x:Key="Str_MenuAddTask">Yeni Görev Ekle</sys:String>
+    <sys:String x:Key="Str_MenuLock">Konumu Kilitle</sys:String>
+    <sys:String x:Key="Str_MenuUnlock">Konum Kilidini Aç</sys:String>
+    <sys:String x:Key="Str_MenuPinTop">En Üste Sabitle</sys:String>
+    <sys:String x:Key="Str_MenuUnpinTop">En Üste Sabitlemeyi Kapat</sys:String>
+    <sys:String x:Key="Str_MenuHistory">Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_MenuSettings">Ayarlar</sys:String>
+    <sys:String x:Key="Str_MenuHideToTray">Sistem Tepsisine Gizle</sys:String>
+    <sys:String x:Key="Str_MenuHideWidget">Widget'ı Gizle</sys:String>
+    <sys:String x:Key="Str_MenuShowWidget">Widget'ı Göster</sys:String>
+    <sys:String x:Key="Str_MenuExit">Çıkış</sys:String>
+
+    <!-- Widget Tooltips -->
+    <sys:String x:Key="Str_TipLockDefault">Tek tık: Konumu Kilitle • Çift tık: En Üste Sabitle</sys:String>
+    <sys:String x:Key="Str_TipLockLocked">Konum Kilitli (Tek tık: Kilidi Aç • Çift tık: En Üste Sabitle)</sys:String>
+    <sys:String x:Key="Str_TipLockPinned">En Üste Sabitlendi • Çift tıkla: Normal moda dön • Tek tıkla: Konum kilidi</sys:String>
+    <sys:String x:Key="Str_TipHideWidget">Kapat (Sistem Tepsisine Gizle)</sys:String>
+    <sys:String x:Key="Str_TipAddTask">Görev Ekle</sys:String>
+    <sys:String x:Key="Str_TipEdgeDock">Pencereyi açmak için tıklayın • Önizlemek için üzerine gelin</sys:String>
+    <sys:String x:Key="Str_TrayTooltip">edgeNotes - Günlük Görevler</sys:String>
+
+    <!-- Widget Tabs & Lists -->
+    <sys:String x:Key="Str_TabPermanent">Aylık</sys:String>
+    <sys:String x:Key="Str_TabTemporary">Geçici</sys:String>
+    <sys:String x:Key="Str_TabTemporaryCount">Geçici ({0})</sys:String>
+    <sys:String x:Key="Str_RatioDaily">Günlük tamamlanma: </sys:String>
+    <sys:String x:Key="Str_RatioTemp">Geçici liste: </sys:String>
+    <sys:String x:Key="Str_PlaceholderDaily">Yeni görev ekle...</sys:String>
+    <sys:String x:Key="Str_PlaceholderTemp">Geçici görev ekle...</sys:String>
+    <sys:String x:Key="Str_EmptyDaily">Henüz görev yok.&#x0a;Aşağıdan günlük görev ekleyin.</sys:String>
+    <sys:String x:Key="Str_EmptyTemp">Geçici liste boş.&#x0a;Buradaki görevler istatistiklere eklenmez.</sys:String>
+
+    <!-- Reminders -->
+    <sys:String x:Key="Str_ReminderTitle">Hatırlatıcı</sys:String>
+    <sys:String x:Key="Str_ReminderNotificationBody">{0} için hatırlatma</sys:String>
+    <sys:String x:Key="Str_ReminderDialogTitle">Hatırlatıcı Ayarla</sys:String>
+    <sys:String x:Key="Str_ReminderModeDaily">Her Gün (Saat)</sys:String>
+    <sys:String x:Key="Str_ReminderModeTimer">Zamanlayıcı</sys:String>
+    <sys:String x:Key="Str_ReminderDailyPrompt">Her gün bu saatte bildirim gönder:</sys:String>
+    <sys:String x:Key="Str_ReminderTimerPrompt">Seçilen süre sonunda tek seferlik bildirim gönder:</sys:String>
+    <sys:String x:Key="Str_HourLabel">Saat</sys:String>
+    <sys:String x:Key="Str_MinuteLabel">Dakika</sys:String>
+    <sys:String x:Key="Str_Preset5m">5 dk</sys:String>
+    <sys:String x:Key="Str_Preset15m">15 dk</sys:String>
+    <sys:String x:Key="Str_Preset30m">30 dk</sys:String>
+    <sys:String x:Key="Str_Preset1h">1 sa</sys:String>
+    <sys:String x:Key="Str_Preset2h">2 sa</sys:String>
+    <sys:String x:Key="Str_ReminderDailyPreview">Her gün {0} saatinde "{1} için hatırlatma" bildirimi gönderilir.</sys:String>
+    <sys:String x:Key="Str_ReminderTimerInvalid">Lütfen en az 1 dakikalık bir süre seçin.</sys:String>
+    <sys:String x:Key="Str_ReminderTimerPreview">{0} sonra (saat {1}) tek seferlik "{2} için hatırlatma" bildirimi gönderilir.</sys:String>
+    <sys:String x:Key="Str_ReminderSummaryDaily">Her gün {0}</sys:String>
+    <sys:String x:Key="Str_ReminderSummaryTimer">Zamanlayıcı: {0}</sys:String>
+    <sys:String x:Key="Str_ReminderTipOn">Hatırlatıcı açık ({0}) • Tek tık: Kapat • Çift tık: Ayarla</sys:String>
+    <sys:String x:Key="Str_ReminderTipOff">Hatırlatıcı kapalı ({0}) • Tek tık: Aç • Çift tık: Ayarla</sys:String>
+
+    <!-- Settings Window -->
+    <sys:String x:Key="Str_SettingsWindowTitle">edgeNotes - Ayarlar</sys:String>
+    <sys:String x:Key="Str_SettingsHeader">Ayarlar</sys:String>
+    <sys:String x:Key="Str_SettingsHelpTooltip">Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_SettingsLanguage">Dil / Language</sys:String>
+    <sys:String x:Key="Str_SettingsTheme">Tema</sys:String>
+    <sys:String x:Key="Str_ThemeDark">Koyu Tema</sys:String>
+    <sys:String x:Key="Str_ThemeLight">Açık Tema</sys:String>
+    <sys:String x:Key="Str_SettingsBackdrop">Arka Plan Efekti</sys:String>
+    <sys:String x:Key="Str_BackdropAcrylic">Acrylic</sys:String>
+    <sys:String x:Key="Str_BackdropMica">Yumuşak Bulanıklık</sys:String>
+    <sys:String x:Key="Str_BackdropNone">Yok</sys:String>
+    <sys:String x:Key="Str_SettingsOpacity">Şeffaflık</sys:String>
+    <sys:String x:Key="Str_SettingsLockPosition">Widget konumunu kilitle</sys:String>
+    <sys:String x:Key="Str_SettingsStartWithWindows">Windows ile otomatik başlat</sys:String>
+    <sys:String x:Key="Str_SettingsExitLabel">Uygulamadan Çık</sys:String>
+    <sys:String x:Key="Str_SettingsExitButton">Çık</sys:String>
+    <sys:String x:Key="Str_SettingsOpenDataFolder">Veri Klasörünü Aç</sys:String>
+    <sys:String x:Key="Str_StartupError">Windows ile otomatik başlatma ayarı güncellenemedi. Kayıt defteri izinleri veya güvenlik yazılımı engelliyor olabilir.</sys:String>
+
+    <!-- Help Window (How to Use) -->
+    <sys:String x:Key="Str_HelpWindowTitle">edgeNotes - Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_HelpHeader">Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_HelpSubtitle">Hızlı ipuçları, çift tık özellikleri ve kısayollar</sys:String>
+    <sys:String x:Key="Str_HelpLockTitle">Kilit Butonu (Üst Çubuk)</sys:String>
+    <sys:String x:Key="Str_HelpLockDesc">• Tek tık: Widget konumunu ve boyutunu kilitler / açar.&#x0a;• Çift tık: "En Üste Sabitle" (Always on Top) modunu açar / kapatır.</sys:String>
+    <sys:String x:Key="Str_HelpReminderTitle">Hatırlatıcı Butonu (Görev Üzerinde)</sys:String>
+    <sys:String x:Key="Str_HelpReminderDesc">• Tek tık: Görevin hatırlatıcısını hızlıca açar / kapatır.&#x0a;• Çift tık: Hatırlatıcı ayar penceresini açar (Her gün sabit saat veya tek seferlik zamanlayıcı).</sys:String>
+    <sys:String x:Key="Str_HelpTaskTitle">Görev Düzenleme ve Sıralama</sys:String>
+    <sys:String x:Key="Str_HelpTaskDesc">• Görev metnine çift tık: Satır içi düzenlemeyi açar (Enter: Kaydet, Esc: İptal).&#x0a;• Sürükle-bırak: Görevleri yukarı veya aşağı sürükleyerek sırasını değiştirin.</sys:String>
+    <sys:String x:Key="Str_HelpDockTitle">Sağ Kenar Damla Modu (Edge Dock)</sys:String>
+    <sys:String x:Key="Str_HelpDockDesc">• Widget'ı ekranın sağ kenarına doğru sürükleyip bırakın; küçük bir damla sekmesine dönüşür.&#x0a;• Üzerine gelin: Hızlı önizleme açılır.&#x0a;• Tıklayın: Widget'ı normal moda geri döndürür.</sys:String>
+    <sys:String x:Key="Str_HelpTabsTitle">Aylık ve Geçici Sekmeler</sys:String>
+    <sys:String x:Key="Str_HelpTabsDesc">• Aylık: Günlük rutinleriniz içindir. Her gece yarısı otomatik sıfırlanır ve geçmiş/seri istatistiklerine kaydedilir.&#x0a;• Geçici: Tek seferlik notlar içindir; sıfırlanmaz ve istatistiklere eklenmez.</sys:String>
+    <sys:String x:Key="Str_HelpTrayTitle">Sistem Tepsisi ve Kısayollar</sys:String>
+    <sys:String x:Key="Str_HelpTrayDesc">• Tepsi simgesine çift tık: Widget'ı gizler veya gösterir.&#x0a;• Ctrl + N: Yeni görev ekleme kutusuna odaklanır.</sys:String>
+
+    <!-- History Window -->
+    <sys:String x:Key="Str_HistoryWindowTitle">edgeNotes - Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_HistoryHeader">Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_HistorySubtitleDefault">Günlük tamamlanma geçmişi ve görev serileri</sys:String>
+    <sys:String x:Key="Str_HistorySummaryFormat">{0} gün • {1}/{2} tamamlanma (%{3:0.#})</sys:String>
+    <sys:String x:Key="Str_FilterStart">Başlangıç</sys:String>
+    <sys:String x:Key="Str_FilterEnd">Bitiş</sys:String>
+    <sys:String x:Key="Str_FilterTask">Görev Filtresi</sys:String>
+    <sys:String x:Key="Str_FilterAllTasks">Tüm Görevler</sys:String>
+    <sys:String x:Key="Str_Preset30Days">Son 30 Gün</sys:String>
+    <sys:String x:Key="Str_PresetAll">Tümü</sys:String>
+    <sys:String x:Key="Str_TabDailyHistory">Günlük Geçmiş</sys:String>
+    <sys:String x:Key="Str_TabTaskStats">Görev İstatistikleri</sys:String>
+    <sys:String x:Key="Str_EmptyHistory">Seçili filtreye uygun geçmiş kaydı bulunamadı.</sys:String>
+    <sys:String x:Key="Str_StatusCompleted">Tamamlandı</sys:String>
+    <sys:String x:Key="Str_StatusNotCompleted">Tamamlanmadı</sys:String>
+    <sys:String x:Key="Str_ColTask">Görev</sys:String>
+    <sys:String x:Key="Str_ColTotalCompletions">Toplam Tamamlama</sys:String>
+    <sys:String x:Key="Str_ColTrackedDays">Takip Günü</sys:String>
+    <sys:String x:Key="Str_ColRate">Oran</sys:String>
+    <sys:String x:Key="Str_ColStreak">Mevcut Seri</sys:String>
+    <sys:String x:Key="Str_ExportCsv">CSV Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportJson">JSON Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportCsvTitle">Geçmişi CSV Olarak Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportCsvFilter">CSV Dosyası (*.csv)|*.csv</sys:String>
+    <sys:String x:Key="Str_ExportCsvSuccess">CSV dosyası başarıyla kaydedildi.</sys:String>
+    <sys:String x:Key="Str_ExportJsonTitle">Geçmişi JSON Olarak Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportJsonFilter">JSON Dosyası (*.json)|*.json</sys:String>
+    <sys:String x:Key="Str_ExportJsonSuccess">JSON dosyası başarıyla kaydedildi.</sys:String>
+    <sys:String x:Key="Str_ExportTitle">Dışa Aktarma</sys:String>
+    <sys:String x:Key="Str_ExportError">Dışa aktarma hatası: {0}</sys:String>
+    <sys:String x:Key="Str_PercentFormat">%{0:0.#}</sys:String>
+
+</ResourceDictionary>

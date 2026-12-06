@@ -1,0 +1,400 @@
+<Window x:Class="edgeNotes.Views.WidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="edgeNotes"
+        Width="320"
+        Height="440"
+        MinWidth="260"
+        MinHeight="260"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Border x:Name="RootBorder"
+            CornerRadius="13"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            SnapsToDevicePixels="True"
+            RenderTransformOrigin="1,0.5"
+            MouseLeftButtonDown="RootBorder_MouseLeftButtonDown">
+        <Border.RenderTransform>
+            <ScaleTransform x:Name="RootScaleTransform" ScaleX="1" ScaleY="1" />
+        </Border.RenderTransform>
+
+        <Border.ContextMenu>
+            <ContextMenu x:Name="WidgetContextMenu">
+                <MenuItem Header="{DynamicResource Str_MenuAddTask}" Click="FocusNewTask_Click" />
+                <MenuItem x:Name="LockMenuItem" Header="{DynamicResource Str_MenuLock}" Click="ToggleLockMenu_Click" />
+                <MenuItem x:Name="AlwaysOnTopMenuItem" Header="{DynamicResource Str_MenuPinTop}" Click="ToggleAlwaysOnTopMenu_Click" />
+                <Separator />
+                <MenuItem Header="{DynamicResource Str_MenuHistory}" Click="OpenHistory_Click" />
+                <MenuItem Header="{DynamicResource Str_MenuSettings}" Click="OpenSettings_Click" />
+                <Separator />
+                <MenuItem Header="{DynamicResource Str_MenuHideToTray}" Click="HideWidget_Click" />
+            </ContextMenu>
+        </Border.ContextMenu>
+
+        <Grid Margin="14,12,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header: Date, Ratio, Action Buttons -->
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="DateTextBlock"
+                                   Text="Bugün"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Border x:Name="PinnedBadge"
+                                Visibility="Collapsed"
+                                Background="{DynamicResource AccentBrush}"
+                                CornerRadius="3"
+                                Padding="5,1"
+                                Margin="6,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource Str_PinnedBadge}"
+                                       FontSize="9.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentTextBrush}" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                        <TextBlock x:Name="RatioLabelText"
+                                   Text="{DynamicResource Str_RatioDaily}"
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                        <TextBlock x:Name="RatioTextBlock"
+                                   Text="0/0"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource PrimaryTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+                    <Button x:Name="LockButton"
+                            Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE785;"
+                            ToolTip="{DynamicResource Str_TipLockDefault}"
+                            PreviewMouseLeftButtonDown="LockButton_PreviewMouseLeftButtonDown" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE81C;"
+                            ToolTip="{DynamicResource Str_MenuHistory}"
+                            Click="OpenHistory_Click" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE713;"
+                            ToolTip="{DynamicResource Str_MenuSettings}"
+                            Click="OpenSettings_Click" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE8BB;"
+                            ToolTip="{DynamicResource Str_TipHideWidget}"
+                            Click="HideWidget_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Subtle Progress Bar -->
+            <Border Grid.Row="1"
+                    Height="3.5"
+                    CornerRadius="1.5"
+                    Background="{DynamicResource CardBgBrush}"
+                    Margin="0,0,0,9">
+                <Border x:Name="ProgressFill"
+                        HorizontalAlignment="Left"
+                        Width="0"
+                        CornerRadius="1.5"
+                        Background="{DynamicResource AccentBrush}" />
+            </Border>
+
+            <!-- Segmented Tab Switcher: Aylık vs Geçici -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource CardBgBrush}"
+                    CornerRadius="7"
+                    Padding="3"
+                    Margin="0,0,0,9">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="PermanentTabBorder"
+                            Grid.Column="0"
+                            CornerRadius="5"
+                            Padding="6,4"
+                            Cursor="Hand"
+                            Background="{DynamicResource AccentBrush}"
+                            MouseLeftButtonUp="PermanentTab_Click">
+                        <TextBlock x:Name="PermanentTabText"
+                                   Text="{DynamicResource Str_TabPermanent}"
+                                   HorizontalAlignment="Center"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}" />
+                    </Border>
+
+                    <Border x:Name="TempTabBorder"
+                            Grid.Column="1"
+                            CornerRadius="5"
+                            Padding="6,4"
+                            Cursor="Hand"
+                            Background="Transparent"
+                            MouseLeftButtonUp="TempTab_Click">
+                        <TextBlock x:Name="TempTabText"
+                                   Text="{DynamicResource Str_TabTemporary}"
+                                   HorizontalAlignment="Center"
+                                   FontSize="11.5"
+                                   FontWeight="Medium"
+                                   Foreground="{DynamicResource SecondaryTextBrush}" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Task List (Drag & Drop Reorderable) -->
+            <Grid Grid.Row="3">
+                <TextBlock x:Name="EmptyStateText"
+                           Text="Henüz görev yok.&#x0a;Aşağıdan günlük görev ekleyin."
+                           TextAlignment="Center"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Center"
+                           FontSize="12.5"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           Visibility="Collapsed" />
+
+                <ListBox x:Name="TaskListBox"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         ScrollViewer.VerticalScrollBarVisibility="Auto"
+                         ScrollViewer.CanContentScroll="False"
+                         AllowDrop="True"
+                         PreviewMouseLeftButtonDown="TaskListBox_PreviewMouseLeftButtonDown"
+                         PreviewMouseLeftButtonUp="TaskListBox_PreviewMouseLeftButtonUp"
+                         PreviewMouseMove="TaskListBox_PreviewMouseMove"
+                         Drop="TaskListBox_Drop">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0,0,0,4" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Background" Value="Transparent" />
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter />
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="ItemBorder"
+                                    CornerRadius="6"
+                                    Padding="8,7"
+                                    Background="Transparent"
+                                    AllowDrop="True">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <CheckBox Grid.Column="0"
+                                              Style="{StaticResource TaskCheckBoxStyle}"
+                                              IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                              Click="TaskCheckBox_Click"
+                                              Margin="0,0,10,0" />
+
+                                    <!-- Read-only Title + Active Reminder Badge -->
+                                    <StackPanel x:Name="TitlePanel"
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center">
+                                        <TextBlock x:Name="TitleText"
+                                                   Text="{Binding Title}"
+                                                   FontSize="13"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"
+                                                   MouseLeftButtonDown="TaskTitle_MouseLeftButtonDown" />
+                                        <StackPanel x:Name="ReminderBadge"
+                                                    Orientation="Horizontal"
+                                                    Visibility="Collapsed"
+                                                    Margin="0,2,0,0">
+                                            <TextBlock Text="&#xE823;"
+                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontSize="9.5"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}"
+                                                       Margin="0,0,3,0" />
+                                            <TextBlock Text="{Binding ReminderBadgeText}"
+                                                       FontSize="10"
+                                                       FontWeight="SemiBold"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Inline Edit TextBox -->
+                                    <TextBox x:Name="EditBox"
+                                             Grid.Column="1"
+                                             Text="{Binding Title, UpdateSourceTrigger=Explicit}"
+                                             Visibility="Collapsed"
+                                             FontSize="13"
+                                             Padding="4,2"
+                                             Background="{DynamicResource InputBgBrush}"
+                                             Foreground="{DynamicResource PrimaryTextBrush}"
+                                             CaretBrush="{DynamicResource PrimaryTextBrush}"
+                                             BorderBrush="{DynamicResource AccentBrush}"
+                                             BorderThickness="1"
+                                             KeyDown="EditBox_KeyDown"
+                                             LostFocus="EditBox_LostFocus" />
+
+                                    <!-- Hover Actions: Reminder, Edit & Delete -->
+                                    <StackPanel x:Name="ActionButtons"
+                                                Grid.Column="2"
+                                                Orientation="Horizontal"
+                                                Opacity="0"
+                                                IsHitTestVisible="False"
+                                                Margin="4,0,0,0">
+                                        <Button x:Name="ReminderButton"
+                                                Style="{StaticResource IconButtonStyle}"
+                                                Width="22" Height="22" FontSize="11"
+                                                Content="&#xE823;"
+                                                ToolTip="{Binding ReminderToolTip}"
+                                                PreviewMouseLeftButtonDown="ReminderButton_PreviewMouseLeftButtonDown" />
+                                        <Button Style="{StaticResource IconButtonStyle}"
+                                                Width="22" Height="22" FontSize="11"
+                                                Content="&#xE70F;"
+                                                ToolTip="{DynamicResource Str_Edit}"
+                                                Click="EditTask_Click" />
+                                        <Button Style="{StaticResource IconButtonStyle}"
+                                                Width="22" Height="22" FontSize="11"
+                                                Content="&#xE711;"
+                                                ToolTip="{DynamicResource Str_Delete}"
+                                                Click="DeleteTask_Click" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <DataTemplate.Triggers>
+                                <Trigger SourceName="ItemBorder" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBgBrush}" />
+                                    <Setter TargetName="ActionButtons" Property="Opacity" Value="1" />
+                                    <Setter TargetName="ActionButtons" Property="IsHitTestVisible" Value="True" />
+                                </Trigger>
+                                <DataTrigger Binding="{Binding IsPermanent}" Value="False">
+                                    <Setter TargetName="ReminderButton" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsPermanent}" Value="True" />
+                                        <Condition Binding="{Binding ReminderEnabled}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter TargetName="ReminderButton" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                    <Setter TargetName="ReminderButton" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                    <Setter TargetName="ReminderBadge" Property="Visibility" Value="Visible" />
+                                </MultiDataTrigger>
+                                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                    <Setter TargetName="TitleText" Property="TextDecorations" Value="Strikethrough" />
+                                    <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                    <Setter TargetName="TitlePanel" Property="Visibility" Value="Collapsed" />
+                                    <Setter TargetName="EditBox" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="ActionButtons" Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <!-- Footer: Add Task Input + Resize Grip -->
+            <Grid Grid.Row="4" Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0"
+                        CornerRadius="6"
+                        Background="{DynamicResource InputBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="8,5">
+                    <Grid>
+                        <TextBlock x:Name="PlaceholderText"
+                                   Text="{DynamicResource Str_PlaceholderDaily}"
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False" />
+                        <TextBox x:Name="NewTaskTextBox"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 FontSize="12.5"
+                                 Foreground="{DynamicResource PrimaryTextBrush}"
+                                 CaretBrush="{DynamicResource PrimaryTextBrush}"
+                                 VerticalContentAlignment="Center"
+                                 TextChanged="NewTaskTextBox_TextChanged"
+                                 KeyDown="NewTaskTextBox_KeyDown" />
+                    </Grid>
+                </Border>
+
+                <Button Grid.Column="1"
+                        Margin="6,0,0,0"
+                        Width="30"
+                        Height="30"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Padding="0"
+                        Content="+"
+                        FontSize="16"
+                        ToolTip="{DynamicResource Str_TipAddTask}"
+                        Click="AddTaskButton_Click" />
+            </Grid>
+
+            <!-- Bottom-Right Resize Thumb (Hidden when locked) -->
+            <Thumb x:Name="ResizeThumb"
+                   Grid.Row="4"
+                   Width="12"
+                   Height="12"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,-10,-6"
+                   Cursor="SizeNWSE"
+                   DragDelta="ResizeThumb_DragDelta"
+                   DragCompleted="ResizeThumb_DragCompleted">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="Transparent">
+                            <Path Data="M 3,11 L 11,3 M 7,11 L 11,7"
+                                  Stroke="{DynamicResource MutedTextBrush}"
+                                  StrokeThickness="1.2"
+                                  Opacity="0.6" />
+                        </Grid>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
+        </Grid>
+    </Border>
+</Window>

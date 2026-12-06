@@ -1,0 +1,24 @@
+# Build & publish artifacts (contain local machine paths and debug symbols)
+bin/
+obj/
+publish/
+out/
+
+# Visual Studio / Rider / VS Code user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Debug & database files
+*.pdb
+*.db
+*.db-wal
+*.db-shm
+
+# OS files
+Thumbs.db
+desktop.ini
+.DS_Store
