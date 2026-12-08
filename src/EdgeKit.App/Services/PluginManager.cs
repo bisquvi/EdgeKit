@@ -47,9 +47,10 @@ public sealed class PluginManager : IDisposable
     }
 
     private readonly List<LoadedPlugin> _plugins = [];
+    private IReadOnlyList<IEdgeModule> _cachedModules = [];
     private readonly IEdgeKitHost _host;
 
-    public IReadOnlyList<IEdgeModule> Modules => _plugins.Select(p => p.Module).ToList();
+    public IReadOnlyList<IEdgeModule> Modules => _cachedModules;
 
     public PluginManager(IEdgeKitHost host)
     {
@@ -151,6 +152,7 @@ public sealed class PluginManager : IDisposable
             try { plugin.Module.SetEnabled(false); } catch { }
             try { plugin.Module.Dispose(); } catch { }
             _plugins.Remove(plugin);
+            RefreshCachedModules();
             try { plugin.Context.Unload(); } catch { }
         }
 
@@ -169,6 +171,14 @@ public sealed class PluginManager : IDisposable
             var cmp = a.Module.SortOrder.CompareTo(b.Module.SortOrder);
             return cmp != 0 ? cmp : string.Compare(a.Module.DisplayName, b.Module.DisplayName, StringComparison.OrdinalIgnoreCase);
         });
+        RefreshCachedModules();
+    }
+
+    private void RefreshCachedModules()
+    {
+        var arr = new IEdgeModule[_plugins.Count];
+        for (var i = 0; i < _plugins.Count; i++) arr[i] = _plugins[i].Module;
+        _cachedModules = arr;
     }
 
     public void Dispose()
@@ -180,5 +190,6 @@ public sealed class PluginManager : IDisposable
             try { plugin.Context.Unload(); } catch { }
         }
         _plugins.Clear();
+        _cachedModules = [];
     }
 }

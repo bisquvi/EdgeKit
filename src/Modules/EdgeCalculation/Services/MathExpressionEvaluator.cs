@@ -8,9 +8,14 @@ namespace EdgeKit.Module.Calculation.Services;
 /// </summary>
 public static class MathExpressionEvaluator
 {
+    private const int MaxExpressionLength = 512;
+    private const int MaxRecursionDepth = 64;
+
     public static double Evaluate(string expression, bool useDegrees = true)
     {
         if (string.IsNullOrWhiteSpace(expression)) return 0;
+        if (expression.Length > MaxExpressionLength)
+            throw new FormatException("Expression too long");
 
         var normalized = expression
             .Replace("×", "*")
@@ -46,12 +51,21 @@ public static class MathExpressionEvaluator
         private readonly string _src;
         private readonly bool _deg;
         private int _pos;
+        private int _depth;
 
         public Parser(string src, bool deg)
         {
             _src = src;
             _deg = deg;
         }
+
+        private void EnterDepth()
+        {
+            if (++_depth > MaxRecursionDepth)
+                throw new FormatException("Expression nesting too deep");
+        }
+
+        private void ExitDepth() => _depth--;
 
         public bool IsAtEnd => _pos >= _src.Length;
 
@@ -78,14 +92,22 @@ public static class MathExpressionEvaluator
 
         public double ParseExpression()
         {
-            var left = ParseTerm();
-            while (true)
+            EnterDepth();
+            try
             {
-                if (Match('+')) left += ParseTerm();
-                else if (Match('-')) left -= ParseTerm();
-                else break;
+                var left = ParseTerm();
+                while (true)
+                {
+                    if (Match('+')) left += ParseTerm();
+                    else if (Match('-')) left -= ParseTerm();
+                    else break;
+                }
+                return left;
             }
-            return left;
+            finally
+            {
+                ExitDepth();
+            }
         }
 
         private double ParseTerm()
@@ -121,20 +143,36 @@ public static class MathExpressionEvaluator
 
         private double ParsePower()
         {
-            var baseVal = ParseUnary();
-            if (Match('^'))
+            EnterDepth();
+            try
             {
-                var exp = ParsePower(); // Right-associative
-                return Math.Pow(baseVal, exp);
+                var baseVal = ParseUnary();
+                if (Match('^'))
+                {
+                    var exp = ParsePower(); // Right-associative
+                    return Math.Pow(baseVal, exp);
+                }
+                return baseVal;
             }
-            return baseVal;
+            finally
+            {
+                ExitDepth();
+            }
         }
 
         private double ParseUnary()
         {
-            if (Match('+')) return ParseUnary();
-            if (Match('-')) return -ParseUnary();
-            return ParsePostfix();
+            EnterDepth();
+            try
+            {
+                if (Match('+')) return ParseUnary();
+                if (Match('-')) return -ParseUnary();
+                return ParsePostfix();
+            }
+            finally
+            {
+                ExitDepth();
+            }
         }
 
         private double ParsePostfix()

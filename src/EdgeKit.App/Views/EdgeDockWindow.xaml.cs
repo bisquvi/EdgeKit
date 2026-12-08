@@ -17,6 +17,24 @@ public partial class EdgeDockWindow : Window
     private const double CollapsedPeekY = 12;
     private const double ExpandedStepY = 52;
 
+    private static readonly Geometry DropletGeometry = CreateFrozenDropletGeometry();
+    private static readonly FontFamily IconFontFamily = new("Segoe MDL2 Assets");
+    private static readonly SolidColorBrush FrozenStrokeBrush = CreateFrozenBrush("#FFF9D8");
+
+    private static Geometry CreateFrozenDropletGeometry()
+    {
+        var g = Geometry.Parse("M 44,0 C 44,16 8,19 8,41 C 8,63 44,66 44,82 Z");
+        g.Freeze();
+        return g;
+    }
+
+    private static SolidColorBrush CreateFrozenBrush(string hex)
+    {
+        var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
+        b.Freeze();
+        return b;
+    }
+
     private readonly Dictionary<string, DropletVisual> _droplets = new(StringComparer.OrdinalIgnoreCase);
     private List<IEdgeModule> _enabledModules = [];
     private string _activeModuleId = string.Empty;
@@ -110,8 +128,7 @@ public partial class EdgeDockWindow : Window
         var fillBrush = (SolidColorBrush)(converter.ConvertFromString(style.FillHex) ?? Brushes.Orange);
         fillBrush.Freeze();
 
-        var strokeBrush = (SolidColorBrush)converter.ConvertFromString("#FFF9D8")!;
-        strokeBrush.Freeze();
+        var strokeBrush = FrozenStrokeBrush;
 
         var iconBrush = (SolidColorBrush)(converter.ConvertFromString(style.IconHex) ?? Brushes.White);
         iconBrush.Freeze();
@@ -136,7 +153,7 @@ public partial class EdgeDockWindow : Window
 
         var shape = new Path
         {
-            Data = Geometry.Parse("M 44,0 C 44,16 8,19 8,41 C 8,63 44,66 44,82 Z"),
+            Data = DropletGeometry,
             Fill = fillBrush,
             Stroke = strokeBrush,
             StrokeThickness = 1.2,
@@ -159,7 +176,7 @@ public partial class EdgeDockWindow : Window
         var icon = new TextBlock
         {
             Text = style.IconGlyph,
-            FontFamily = new FontFamily("Segoe MDL2 Assets"),
+            FontFamily = IconFontFamily,
             FontSize = 14,
             Foreground = iconBrush,
             HorizontalAlignment = HorizontalAlignment.Right,

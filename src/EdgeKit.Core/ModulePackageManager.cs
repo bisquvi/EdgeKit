@@ -12,7 +12,12 @@ namespace EdgeKit.Core;
 /// </summary>
 public static class ModulePackageManager
 {
-    private static readonly HttpClient Http = CreateHttpClient();
+    private const long MaxDownloadBytes = 150L * 1024 * 1024; // 150 MB cap (standalone app is ~70 MB)
+    private const long MaxExtractedBytes = 300L * 1024 * 1024; // 300 MB Zip-Bomb cap
+
+    // Lazy initialization: keeps the entire HTTP/TLS stack (~3-6 MB RAM) unloaded during normal offline runs.
+    private static readonly Lazy<HttpClient> LazyHttp = new(CreateHttpClient, isThreadSafe: true);
+    private static HttpClient Http => LazyHttp.Value;
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -22,22 +27,44 @@ public static class ModulePackageManager
 
     private static HttpClient CreateHttpClient()
     {
-        var handler = new HttpClientHandler
+        var handler = new SocketsHttpHandler
         {
             AllowAutoRedirect = true,
-            MaxAutomaticRedirections = 10
+            MaxAutomaticRedirections = 10,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            PooledConnectionIdleTimeout = TimeSpan.FromSeconds(30)
         };
         var client = new HttpClient(handler)
         {
             Timeout = TimeSpan.FromSeconds(60)
         };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("EdgeKit/2.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("EdgeKit/2.1");
         return client;
+    }
+
+    private static void ValidateDownloadUri(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidOperationException($"Only HTTPS URLs are permitted: {url}");
+        }
+
+        var host = uri.Host;
+        var isTrustedHost =
+            host.Equals("github.com", StringComparison.OrdinalIgnoreCase) ||
+            host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+
+        if (!isTrustedHost)
+        {
+            throw new InvalidOperationException($"Untrusted download host: {host}");
+        }
     }
 
     public static async Task<ModuleCatalog> FetchCatalogAsync(string? catalogUrl = null, CancellationToken ct = default)
     {
         var url = string.IsNullOrWhiteSpace(catalogUrl) ? EdgeKitPaths.CatalogUrl : catalogUrl;
+        ValidateDownloadUri(url);
         using var response = await Http.GetAsync(url, ct).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
 
@@ -213,6 +240,8 @@ public static class ModulePackageManager
         IProgress<double>? progress = null,
         CancellationToken ct = default)
     {
+        ValidateDownloadUri(url);
+
         var tempZip = Path.Combine(Path.GetTempPath(), $"edgekit_{Guid.NewGuid():N}.zip");
         var stagingDir = Path.Combine(Path.GetTempPath(), $"edgekit_stage_{Guid.NewGuid():N}");
 
@@ -222,6 +251,10 @@ public static class ModulePackageManager
             {
                 response.EnsureSuccessStatusCode();
                 var totalBytes = response.Content.Headers.ContentLength ?? -1L;
+                if (totalBytes > MaxDownloadBytes)
+                {
+                    throw new InvalidOperationException($"Package exceeds maximum allowed download size ({MaxDownloadBytes / (1024 * 1024)} MB).");
+                }
 
                 await using var contentStream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
                 await using var fileStream = new FileStream(tempZip, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
@@ -231,8 +264,13 @@ public static class ModulePackageManager
                 int read;
                 while ((read = await contentStream.ReadAsync(buffer, ct).ConfigureAwait(false)) > 0)
                 {
-                    await fileStream.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
                     readTotal += read;
+                    if (readTotal > MaxDownloadBytes)
+                    {
+                        throw new InvalidOperationException($"Package stream exceeded maximum allowed download size ({MaxDownloadBytes / (1024 * 1024)} MB).");
+                    }
+
+                    await fileStream.WriteAsync(buffer.AsMemory(0, read), ct).ConfigureAwait(false);
                     if (totalBytes > 0)
                     {
                         progress?.Report(Math.Clamp((double)readTotal / totalBytes, 0, 1));
@@ -250,7 +288,7 @@ public static class ModulePackageManager
             }
 
             Directory.CreateDirectory(stagingDir);
-            ZipFile.ExtractToDirectory(tempZip, stagingDir, overwriteFiles: true);
+            ExtractZipSafely(tempZip, stagingDir);
 
             Directory.CreateDirectory(destinationDirectory);
             CopyDirectoryOverwrite(stagingDir, destinationDirectory);
@@ -260,6 +298,55 @@ public static class ModulePackageManager
         {
             try { if (File.Exists(tempZip)) File.Delete(tempZip); } catch { }
             try { if (Directory.Exists(stagingDir)) Directory.Delete(stagingDir, recursive: true); } catch { }
+        }
+    }
+
+    /// <summary>
+    /// Extracts a ZIP archive while defending against Zip Slip (path traversal) and Zip Bombs.
+    /// </summary>
+    private static void ExtractZipSafely(string zipPath, string destinationDirectory)
+    {
+        var fullDestRoot = Path.GetFullPath(destinationDirectory);
+        if (!fullDestRoot.EndsWith(Path.DirectorySeparatorChar))
+        {
+            fullDestRoot += Path.DirectorySeparatorChar;
+        }
+
+        long totalExtracted = 0;
+        using var archive = ZipFile.OpenRead(zipPath);
+        foreach (var entry in archive.Entries)
+        {
+            var destPath = Path.GetFullPath(Path.Combine(fullDestRoot, entry.FullName));
+            if (!destPath.StartsWith(fullDestRoot, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"Blocked unsafe ZIP entry path: {entry.FullName}");
+            }
+
+            if (string.IsNullOrEmpty(entry.Name))
+            {
+                Directory.CreateDirectory(destPath);
+                continue;
+            }
+
+            var parentDir = Path.GetDirectoryName(destPath);
+            if (!string.IsNullOrEmpty(parentDir))
+            {
+                Directory.CreateDirectory(parentDir);
+            }
+
+            using var entryStream = entry.Open();
+            using var outStream = new FileStream(destPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920);
+            var buf = new byte[81920];
+            int n;
+            while ((n = entryStream.Read(buf, 0, buf.Length)) > 0)
+            {
+                totalExtracted += n;
+                if (totalExtracted > MaxExtractedBytes)
+                {
+                    throw new InvalidOperationException("ZIP archive exceeded maximum safe extracted size.");
+                }
+                outStream.Write(buf, 0, n);
+            }
         }
     }
 

@@ -14,7 +14,24 @@ public sealed class CurrencyRateService
     private const string UpdatedKey = "Calc_CurrencyRatesUpdatedUtc";
     private const string ApiUrl = "https://open.er-api.com/v6/latest/USD";
 
-    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
+    // Lazy HttpClient: zero HTTP/TLS memory allocated until user explicitly opens Currency Converter
+    private static readonly Lazy<HttpClient> LazyHttp = new(() =>
+    {
+        var handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            PooledConnectionIdleTimeout = TimeSpan.FromSeconds(30)
+        };
+        var client = new HttpClient(handler)
+        {
+            Timeout = TimeSpan.FromSeconds(10),
+            MaxResponseContentBufferSize = 128 * 1024 // 128 KB safety cap
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("EdgeKit/2.1");
+        return client;
+    }, isThreadSafe: true);
+
+    private static HttpClient Http => LazyHttp.Value;
 
     // Reference fallback rates relative to 1 USD when completely offline
     private static readonly Dictionary<string, double> FallbackRates = new(StringComparer.OrdinalIgnoreCase)

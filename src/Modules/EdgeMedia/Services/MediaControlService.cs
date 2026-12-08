@@ -40,9 +40,12 @@ public sealed class MediaControlService : IDisposable
 
     public event EventHandler<MediaStateSnapshot>? StateUpdated;
 
+    private static readonly TimeSpan ActivePollInterval = TimeSpan.FromMilliseconds(1150);
+    private static readonly TimeSpan IdlePollInterval = TimeSpan.FromMilliseconds(2500);
+
     public MediaControlService()
     {
-        _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1150) };
+        _pollTimer = new DispatcherTimer { Interval = ActivePollInterval };
         _pollTimer.Tick += async (_, _) => await RefreshNowAsync();
     }
 
@@ -104,6 +107,15 @@ public sealed class MediaControlService : IDisposable
         {
             var snapshot = await Task.Run(QueryCurrentMediaState);
             if (_disposed || !_isEnabled) return;
+
+            // Adaptive polling: snappy 1.15s while playing, relaxed 2.5s when paused or no media session
+            var targetInterval = (snapshot.HasSession && snapshot.IsPlaying)
+                ? ActivePollInterval
+                : IdlePollInterval;
+            if (_pollTimer.Interval != targetInterval)
+            {
+                _pollTimer.Interval = targetInterval;
+            }
 
             if (!SnapshotsVisuallyEqual(CurrentState, snapshot))
             {

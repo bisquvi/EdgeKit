@@ -72,6 +72,7 @@ public partial class WidgetWindow : Window
         Loaded += OnLoaded;
         IsVisibleChanged += (_, _) => NotifyModulesVisibility();
         Closed += OnWindowClosed;
+        WidgetContextMenu.Opened += (_, _) => RebuildContextMenu();
     }
 
     public void AttachModuleEvents()
@@ -432,7 +433,6 @@ public partial class WidgetWindow : Window
         }
 
         RebuildModuleHeaderActions(activeMod);
-        RebuildContextMenu();
         UpdateHeaderForActiveModule();
         NotifyModulesVisibility();
 
@@ -598,7 +598,6 @@ public partial class WidgetWindow : Window
         }
 
         ResizeThumb.Visibility = _settings.IsLocked ? Visibility.Collapsed : Visibility.Visible;
-        RebuildContextMenu();
     }
 
     public void SaveBounds()
