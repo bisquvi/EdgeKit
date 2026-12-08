@@ -76,7 +76,7 @@ Add an entry for your module under the `modules` array in `registry/modules.json
   "accentHex": "#6CE5B1",
   "descriptionTr": "Kopyalama geçmişini hızlıca yönetin.",
   "descriptionEn": "Manage your clipboard history effortlessly.",
-  "packageUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit.Module.Clipboard.zip",
+  "packageUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit.Module.Clipboard.zip",
   "entryAssembly": "EdgeKit.Module.Clipboard.dll",
   "recommended": false
 }

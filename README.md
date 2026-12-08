@@ -7,9 +7,9 @@
 Pick only the modules you need during installation - and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
 
 <p>
-  <a href="https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe"><strong>Download Standard Setup (~250 KB)</strong></a>
+  <a href="https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64.exe"><strong>Download Standard Setup (~250 KB)</strong></a>
   &nbsp;•&nbsp;
-  <a href="https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe"><strong>Download Standalone Setup (No .NET Needed)</strong></a>
+  <a href="https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe"><strong>Download Standalone Setup (No .NET Needed)</strong></a>
   &nbsp;•&nbsp;
   <a href="CONTRIBUTING_MODULES.md"><strong>Build a Module</strong></a>
 </p>
@@ -28,8 +28,8 @@ Choose the installer that fits your machine:
 
 | Edition | Download Link | Size | Requirement |
 | :--- | :--- | :---: | :--- |
-| **Standard Installer** *(Recommended)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~250 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
-| **Standalone Installer** *(All-in-One)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~70 MB | Windows 10 / 11 (x64) |
+| **Standard Installer** *(Recommended)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~250 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
+| **Standalone Installer** *(All-in-One)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~70 MB | Windows 10 / 11 (x64) |
 
 1. Launch **EdgeKit Setup** and select at least one module (`edgeNotes`, `edgePomodoro`, `edgeMedia`, etc.).
 2. EdgeKit installs cleanly to `%LocalAppData%\edgeKit\` with optional Desktop & Start Menu shortcuts.

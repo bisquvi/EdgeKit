@@ -8,9 +8,15 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>EdgeKit.Installer</AssemblyName>
     <RootNamespace>EdgeKit.Installer</RootNamespace>
-    <Version>2.0.0</Version>
-    <Authors>EdgeKit</Authors>
-    <Description>Interactive modular installer for EdgeKit</Description>
+    <Version>2.0.2</Version>
+    <AssemblyVersion>2.0.2.0</AssemblyVersion>
+    <FileVersion>2.0.2.0</FileVersion>
+    <Product>EdgeKit Desktop Suite</Product>
+    <Company>EdgeKit Open Source</Company>
+    <Authors>EdgeKit Contributors</Authors>
+    <Copyright>Copyright (c) 2026 EdgeKit Contributors (MIT License)</Copyright>
+    <Description>EdgeKit modular desktop productivity suite setup</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>..\EdgeKit.App\Assets\app.ico</ApplicationIcon>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>

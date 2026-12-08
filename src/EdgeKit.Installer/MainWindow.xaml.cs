@@ -303,10 +303,7 @@ public partial class MainWindow : Window
             try
             {
                 proc.CloseMainWindow();
-                if (!proc.WaitForExit(1500))
-                {
-                    proc.Kill(entireProcessTree: true);
-                }
+                proc.WaitForExit(2000);
             }
             catch { }
             finally { proc.Dispose(); }
@@ -318,30 +315,22 @@ public partial class MainWindow : Window
         var exePath = EdgeKitPaths.AppExecutablePath;
         if (!File.Exists(exePath)) return;
 
+        var workingDir = Path.GetDirectoryName(exePath) ?? EdgeKitPaths.AppInstallDirectory;
         var startMenuDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-        CreateLnk(Path.Combine(startMenuDir, "EdgeKit.lnk"), exePath);
+        TryCreateShortcut(Path.Combine(startMenuDir, "EdgeKit.lnk"), exePath, workingDir);
 
         if (createDesktop)
         {
             var desktopDir = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-            CreateLnk(Path.Combine(desktopDir, "EdgeKit.lnk"), exePath);
+            TryCreateShortcut(Path.Combine(desktopDir, "EdgeKit.lnk"), exePath, workingDir);
         }
     }
 
-    private static void CreateLnk(string shortcutPath, string targetPath)
+    private static void TryCreateShortcut(string shortcutPath, string targetPath, string workingDir)
     {
         try
         {
-            var shellType = Type.GetTypeFromProgID("WScript.Shell");
-            if (shellType == null) return;
-
-            dynamic shell = Activator.CreateInstance(shellType)!;
-            dynamic shortcut = shell.CreateShortcut(shortcutPath);
-            shortcut.TargetPath = targetPath;
-            shortcut.WorkingDirectory = Path.GetDirectoryName(targetPath);
-            shortcut.IconLocation = targetPath + ",0";
-            shortcut.Description = "EdgeKit Desktop Productivity Suite";
-            shortcut.Save();
+            ShellLinkHelper.CreateShortcut(shortcutPath, targetPath, workingDir, "EdgeKit Desktop Productivity Suite");
         }
         catch { }
     }

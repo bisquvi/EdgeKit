@@ -28,7 +28,7 @@ public static class EdgeKitPaths
     /// Note: GitHub automatically redirects bisquvi/EdgeNotes -> bisquvi/EdgeKit once renamed.
     /// </summary>
     public const string DefaultRepoOwner = "bisquvi";
-    public const string DefaultRepoName = "EdgeNotes";
+    public const string DefaultRepoName = "EdgeKit";
 
     public static string CatalogUrl =>
         $"https://raw.githubusercontent.com/{DefaultRepoOwner}/{DefaultRepoName}/main/registry/modules.json";
