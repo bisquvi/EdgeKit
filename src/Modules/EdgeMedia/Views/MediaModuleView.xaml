@@ -1,0 +1,284 @@
+<UserControl x:Class="edgeNotes.Views.Modules.MediaModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <Style x:Key="MediaCircleBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="17"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBgBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MediaPlayBtnStyle" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="46" />
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="23"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Now Playing Card -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="12,12"
+                VerticalAlignment="Center">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Spinning Pixel-Art Vinyl + Fixed-Height Single-Line Marquee Title + Artist -->
+                <Grid Grid.Row="0" Margin="0,2,0,14" Height="48">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Image x:Name="VinylImage"
+                           Grid.Column="0"
+                           Width="48"
+                           Height="48"
+                           Margin="0,0,11,0"
+                           VerticalAlignment="Center"
+                           Source="pack://application:,,,/EdgeKit.Module.Media;component/Assets/vinyl_pixel.png"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                           SnapsToDevicePixels="True"
+                           RenderTransformOrigin="0.5,0.5">
+                        <Image.RenderTransform>
+                            <RotateTransform x:Name="VinylRotateTransform" Angle="0" />
+                        </Image.RenderTransform>
+                    </Image>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <!-- Fixed single-line clipped title container (ellipsis when static, smooth marquee when overflowing) -->
+                        <Grid x:Name="TitleClipHost"
+                              Height="20"
+                              ClipToBounds="True"
+                              SizeChanged="TitleClipHost_SizeChanged">
+                            <TextBlock x:Name="TrackTitleEllipsisText"
+                                       Text="{DynamicResource Str_MediaNothingPlaying}"
+                                       FontSize="13.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryTextBrush}"
+                                       TextWrapping="NoWrap"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <Canvas x:Name="TitleMarqueeCanvas"
+                                    Visibility="Collapsed"
+                                    Height="20">
+                                <TextBlock x:Name="TrackTitleMarqueeText"
+                                           Canvas.Top="1"
+                                           FontSize="13.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           TextWrapping="NoWrap">
+                                    <TextBlock.RenderTransform>
+                                        <TranslateTransform x:Name="TitleMarqueeTransform" X="0" />
+                                    </TextBlock.RenderTransform>
+                                </TextBlock>
+                            </Canvas>
+                        </Grid>
+
+                        <TextBlock x:Name="TrackArtistText"
+                                   Text="{DynamicResource Str_MediaHint}"
+                                   FontSize="11.5"
+                                   Height="17"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   TextWrapping="NoWrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Timeline Bar + Timecodes -->
+                <Grid Grid.Row="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Border x:Name="TimelineTrack"
+                            Grid.Row="0"
+                            Height="4"
+                            CornerRadius="2"
+                            Background="{DynamicResource HoverBgBrush}">
+                        <Border x:Name="TimelineFill"
+                                HorizontalAlignment="Left"
+                                Width="0"
+                                CornerRadius="2"
+                                Background="{DynamicResource AccentHoverBrush}" />
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="0,4,0,0">
+                        <TextBlock x:Name="PositionText"
+                                   Text="0:00"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   HorizontalAlignment="Left" />
+                        <TextBlock x:Name="DurationText"
+                                   Text="0:00"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   HorizontalAlignment="Right" />
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Transport Controls: Prev | -5s | Play/Pause | +5s | Next -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,12,0,12">
+            <Button x:Name="PrevButton"
+                    Style="{StaticResource MediaCircleBtnStyle}"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="12"
+                    Content="&#xE892;"
+                    ToolTip="{DynamicResource Str_MediaPrev}"
+                    Click="PrevButton_Click" />
+
+            <Button x:Name="SeekBackButton"
+                    Style="{StaticResource MediaCircleBtnStyle}"
+                    Margin="7,0,0,0"
+                    FontSize="10.5"
+                    FontWeight="SemiBold"
+                    Content="-5s"
+                    ToolTip="{DynamicResource Str_MediaSeekBack}"
+                    Click="SeekBackButton_Click" />
+
+            <Button x:Name="PlayPauseButton"
+                    Style="{StaticResource MediaPlayBtnStyle}"
+                    Margin="9,0"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="16"
+                    Content="&#xE768;"
+                    ToolTip="{DynamicResource Str_MediaPlayPause}"
+                    Click="PlayPauseButton_Click" />
+
+            <Button x:Name="SeekForwardButton"
+                    Style="{StaticResource MediaCircleBtnStyle}"
+                    Margin="0,0,7,0"
+                    FontSize="10.5"
+                    FontWeight="SemiBold"
+                    Content="+5s"
+                    ToolTip="{DynamicResource Str_MediaSeekForward}"
+                    Click="SeekForwardButton_Click" />
+
+            <Button x:Name="NextButton"
+                    Style="{StaticResource MediaCircleBtnStyle}"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="12"
+                    Content="&#xE893;"
+                    ToolTip="{DynamicResource Str_MediaNext}"
+                    Click="NextButton_Click" />
+        </StackPanel>
+
+        <!-- Volume Control Bar -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="8,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="MuteButton"
+                        Grid.Column="0"
+                        Style="{StaticResource IconButtonStyle}"
+                        Width="26"
+                        Height="26"
+                        FontSize="13"
+                        Content="&#xE767;"
+                        ToolTip="{DynamicResource Str_MediaMute}"
+                        Click="MuteButton_Click" />
+
+                <Slider x:Name="VolumeSlider"
+                        Grid.Column="1"
+                        Minimum="0"
+                        Maximum="100"
+                        Value="50"
+                        IsMoveToPointEnabled="True"
+                        VerticalAlignment="Center"
+                        Margin="6,0,8,0"
+                        ValueChanged="VolumeSlider_ValueChanged" />
+
+                <TextBlock x:Name="VolumePercentText"
+                           Grid.Column="2"
+                           Text="50%"
+                           Width="34"
+                           TextAlignment="Right"
+                           VerticalAlignment="Center"
+                           FontSize="11.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource SecondaryTextBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

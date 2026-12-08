@@ -1,0 +1,6 @@
+{
+  "id": "edge-notes",
+  "name": "edgeNotes",
+  "version": "2.0.0",
+  "entryAssembly": "EdgeKit.Module.Notes.dll"
+}

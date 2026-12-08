@@ -1,0 +1,56 @@
+name: Build and Release EdgeKit
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v2.0.0)'
+        required: true
+        default: 'v2.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build and package all EdgeKit artifacts
+        shell: pwsh
+        run: |
+          .\scripts\build-release.ps1 -OutputDir dist
+
+      - name: Determine release tag
+        id: tag
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            echo "name=${{ github.event.inputs.tag }}" >> $env:GITHUB_OUTPUT
+          } else {
+            echo "name=${{ github.ref_name }}" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: EdgeKit ${{ steps.tag.outputs.name }}
+          generate_release_notes: true
+          files: |
+            dist/EdgeKit-Setup-win-x64.exe
+            dist/EdgeKit-Setup-win-x64-standalone.exe
+            dist/EdgeKit-App-win-x64.zip
+            dist/EdgeKit-App-win-x64-standalone.zip
+            dist/EdgeKit.Module.*.zip
+            dist/SHA256SUMS.txt

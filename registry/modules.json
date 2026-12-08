@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "appVersion": "2.0.0",
+  "appPackages": {
+    "frameworkDependentUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-App-win-x64.zip",
+    "standaloneUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-App-win-x64-standalone.zip"
+  },
+  "modules": [
+    {
+      "id": "edge-notes",
+      "name": "edgeNotes",
+      "version": "2.0.0",
+      "iconGlyph": "\uE762",
+      "accentHex": "#FF9D50",
+      "descriptionTr": "Günlük & geçici yapılacaklar listesi, takvim hatırlatıcıları, geçmiş ve istatistikler.",
+      "descriptionEn": "Daily & temporary checklists, calendar reminders, history, and streak statistics.",
+      "packageUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit.Module.Notes.zip",
+      "entryAssembly": "EdgeKit.Module.Notes.dll",
+      "recommended": true
+    },
+    {
+      "id": "edge-pomodoro",
+      "name": "edgePomodoro",
+      "version": "2.0.0",
+      "iconGlyph": "\uE916",
+      "accentHex": "#5A72FF",
+      "descriptionTr": "Özelleştirilebilir çalışma/mola setleri, piksel animasyonlar ve bildirim sesleri.",
+      "descriptionEn": "Customizable work/break intervals, pixel animations, and completion chimes.",
+      "packageUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit.Module.Pomodoro.zip",
+      "entryAssembly": "EdgeKit.Module.Pomodoro.dll",
+      "recommended": true
+    },
+    {
+      "id": "edge-media",
+      "name": "edgeMedia",
+      "version": "2.0.0",
+      "iconGlyph": "\uE8D6",
+      "accentHex": "#A3FFD6",
+      "descriptionTr": "Spotify, YouTube ve sistem medyası için oynatma, ses kontrolü ve dönen plak görünümü.",
+      "descriptionEn": "Playback controls, volume slider, and spinning vinyl for Spotify, YouTube, and system media.",
+      "packageUrl": "https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit.Module.Media.zip",
+      "entryAssembly": "EdgeKit.Module.Media.dll",
+      "recommended": true
+    }
+  ]
+}

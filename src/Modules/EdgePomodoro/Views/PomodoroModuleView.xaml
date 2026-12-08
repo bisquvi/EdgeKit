@@ -1,0 +1,263 @@
+<UserControl x:Class="edgeNotes.Views.Modules.PomodoroModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <Style x:Key="StepperBtnStyle" TargetType="RepeatButton">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Delay" Value="350" />
+            <Setter Property="Interval" Value="70" />
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StepperValueBoxStyle" TargetType="TextBox">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="TextAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="MaxLength" Value="3" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="CaretBrush" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Top-Left Timer + Set Counter & Center Circular Pixel-Art Ring -->
+        <Grid Grid.Row="0" Margin="0,2,0,6">
+            <!-- Top-Left: Countdown Timer & Set Counter -->
+            <StackPanel HorizontalAlignment="Left"
+                        VerticalAlignment="Top"
+                        Margin="2,2,0,0"
+                        Panel.ZIndex="2">
+                <TextBlock x:Name="TimerTextBlock"
+                           Text="25:00"
+                           FontSize="23"
+                           FontWeight="Bold"
+                           Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                <TextBlock x:Name="SetStatusTextBlock"
+                           Text="Set 1 / 4"
+                           FontSize="10.5"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource SecondaryTextBrush}"
+                           Margin="1,1,0,4" />
+
+                <!-- Visual Set Dots -->
+                <StackPanel x:Name="SetDotsPanel"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <!-- Center-Right Balanced Circular Ring filled with Work / Break Pixel-Art GIF -->
+            <Grid Width="150"
+                  Height="150"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  Margin="26,2,0,2">
+                <!-- Pre-masked Circular Pixel-Art Animation (Zero runtime Clip buffer) -->
+                <Image x:Name="PhaseGifImage"
+                       Width="136"
+                       Height="136"
+                       Stretch="Uniform"
+                       RenderOptions.BitmapScalingMode="NearestNeighbor"
+                       SnapsToDevicePixels="True"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center" />
+
+                <!-- Background Ring Track -->
+                <Ellipse Width="150"
+                         Height="150"
+                         Stroke="{DynamicResource CardBgBrush}"
+                         StrokeThickness="6.5"
+                         Fill="Transparent" />
+
+                <!-- Dynamic Progress Arc -->
+                <Path x:Name="ProgressArcPath"
+                      Stroke="{DynamicResource AccentBrush}"
+                      StrokeThickness="6.5"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Fill="Transparent" />
+
+                <!-- Framed Phase Badge inside Bottom of Circle -->
+                <Border x:Name="PhaseBadge"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="9"
+                        Padding="9,2"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Bottom"
+                        Margin="0,0,0,15"
+                        Opacity="0.94">
+                    <TextBlock x:Name="PhaseTextBlock"
+                               Text="{DynamicResource Str_PomoPhaseReady}"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}" />
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Primary Transport Controls -->
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Center"
+                    Margin="0,4,0,12">
+            <Button x:Name="ResetButton"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Width="36"
+                    Height="34"
+                    Padding="0"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="13"
+                    Content="&#xE72C;"
+                    ToolTip="{DynamicResource Str_PomoReset}"
+                    Click="ResetButton_Click" />
+
+            <Button x:Name="StartPauseButton"
+                    Style="{StaticResource AccentButtonStyle}"
+                    MinWidth="112"
+                    Height="34"
+                    Margin="8,0"
+                    Click="StartPauseButton_Click">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="StartPauseIcon"
+                               Text="&#xE768;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               Margin="0,0,6,0" />
+                    <TextBlock x:Name="StartPauseLabel"
+                               Text="{DynamicResource Str_PomoStart}"
+                               FontSize="12.5"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+
+            <Button x:Name="SkipButton"
+                    Style="{StaticResource SecondaryButtonStyle}"
+                    Width="36"
+                    Height="34"
+                    Padding="0"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="13"
+                    Content="&#xE893;"
+                    ToolTip="{DynamicResource Str_PomoSkip}"
+                    Click="SkipButton_Click" />
+        </StackPanel>
+
+        <!-- Compact Inline Settings Card (Work / Break / Sets) -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource CardBgBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="9"
+                Padding="8,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Work Minutes -->
+                <StackPanel Grid.Column="0" HorizontalAlignment="Center" PreviewMouseWheel="WorkPanel_PreviewMouseWheel">
+                    <TextBlock Text="{DynamicResource Str_PomoWorkLabel}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,5" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="−" Click="WorkMinus_Click" />
+                        <TextBox x:Name="WorkValueBox"
+                                 Style="{StaticResource StepperValueBoxStyle}"
+                                 Text="25"
+                                 PreviewTextInput="NumericBox_PreviewTextInput"
+                                 KeyDown="ValueBox_KeyDown"
+                                 LostFocus="WorkValueBox_LostFocus" />
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="+" Click="WorkPlus_Click" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Break Minutes -->
+                <StackPanel Grid.Column="1" HorizontalAlignment="Center" PreviewMouseWheel="BreakPanel_PreviewMouseWheel">
+                    <TextBlock Text="{DynamicResource Str_PomoBreakLabel}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,5" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="−" Click="BreakMinus_Click" />
+                        <TextBox x:Name="BreakValueBox"
+                                 Style="{StaticResource StepperValueBoxStyle}"
+                                 Text="5"
+                                 PreviewTextInput="NumericBox_PreviewTextInput"
+                                 KeyDown="ValueBox_KeyDown"
+                                 LostFocus="BreakValueBox_LostFocus" />
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="+" Click="BreakPlus_Click" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Total Sets -->
+                <StackPanel Grid.Column="2" HorizontalAlignment="Center" PreviewMouseWheel="SetsPanel_PreviewMouseWheel">
+                    <TextBlock Text="{DynamicResource Str_PomoSetsLabel}"
+                               FontSize="10.5"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,5" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="−" Click="SetsMinus_Click" />
+                        <TextBox x:Name="SetsValueBox"
+                                 Style="{StaticResource StepperValueBoxStyle}"
+                                 Text="4"
+                                 PreviewTextInput="NumericBox_PreviewTextInput"
+                                 KeyDown="ValueBox_KeyDown"
+                                 LostFocus="SetsValueBox_LostFocus" />
+                        <RepeatButton Style="{StaticResource StepperBtnStyle}" Content="+" Click="SetsPlus_Click" />
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

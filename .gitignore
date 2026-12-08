@@ -3,6 +3,7 @@ bin/
 obj/
 publish/
 out/
+dist/
 
 # Visual Studio / Rider / VS Code user files
 .vs/

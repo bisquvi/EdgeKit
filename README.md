@@ -1,68 +1,94 @@
-# edgeNotes
+# EdgeKit
 
-**edgeNotes** is an ultra-lightweight desktop task and daily notes widget for Windows, built with .NET 8 WPF and SQLite.
+**EdgeKit** is an ultra-lightweight, modular Windows desktop productivity suite built with .NET 8 WPF and SQLite.  
+Install only the modules you want via the interactive **EdgeKit Setup** wizard, and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
 
-## User Interfaces
+---
 
-`edgeNotes` provides three distinct modes for managing daily habits and quick notes:
+## Download & Install
 
-1. **Desktop Widget:** A frameless, translucent checklist that stays on your desktop, hides from the Taskbar and `Alt+Tab`, and remains visible after pressing `Win+D`.
-2. **Right-Edge Droplet Dock:** Drag the widget past the right edge of your screen to collapse it into a compact droplet tab. Hover over the tab to peek at your list, or click it to restore the widget.
-3. **History & Statistics Window:** Browse daily completion logs, filter by date range or task, inspect completion rates and active streaks, and export your records.
+Choose the installer that matches your PC:
 
-## Features
+| Option | Download | Size | Requirement |
+| :--- | :--- | :--- | :--- |
+| **Standard Installer** *(Recommended if .NET 8 is installed)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~3 MB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
+| **Standalone Installer** *(No .NET required)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~65 MB | Windows 10 / 11 (x64) |
 
-`edgeNotes` keeps a minimal footprint while covering everyday task management:
+1. Run the installer and check at least one module to install (e.g. `edgeNotes`, `edgePomodoro`, `edgeMedia`).
+2. EdgeKit installs into `%LocalAppData%\edgeKit\` and creates Start Menu / Desktop shortcuts.
+3. Anytime later, open **Settings** inside EdgeKit to enable/disable installed modules, uninstall them, or download new modules directly from the catalog.
 
-* **Daily and Temporary Lists:** Daily tasks automatically reset at midnight and record completion history. Temporary tasks stay separate and are never tracked in statistics.
-* **Smart Reminders:** Configure recurring daily alarms at a fixed time or one-shot countdown timers with native Windows tray notifications.
-* **Fast Editing and Ordering:** Double-click any task title for inline editing, or drag and drop items to reorder your list.
-* **Window Control:** Single-click the lock icon to lock position and size, or double-click it to toggle Always on Top.
-* **Visual Customization:** Switch between Light and Dark themes, choose Acrylic, Soft Blur, or solid backdrops, and adjust window opacity.
-* **Bilingual Support:** Switch live between English and Turkish from the Settings window.
-* **Export Formats:** Export history and statistics to CSV and JSON.
-* **Near-Zero Idle Footprint:** Uses software rendering, aggressive memory conservation, native Win32 system tray integration, and event-driven one-shot timers.
+---
 
-## Quick Gestures
+## Official Modules
 
-| Action | Control |
-| :--- | :--- |
-| Lock or unlock position and size | Single-click Lock button |
-| Toggle Always on Top | Double-click Lock button |
-| Toggle task reminder on or off | Single-click Reminder icon |
-| Configure reminder time or timer | Double-click Reminder icon |
-| Edit task inline | Double-click task text |
-| Reorder tasks | Drag and drop task rows |
-| Collapse to right-edge droplet | Drag widget off the right screen edge |
-| Show or hide widget | Double-click system tray icon |
-| Focus new task input | `Ctrl + N` |
+| Module | Package | Description |
+| :--- | :--- | :--- |
+| **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, calendar reminders, midnight auto-reset, history & streak analytics, CSV/JSON export. |
+| **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Customizable work/break sets, pixel-art animations, progress arc, and completion chimes. |
+| **edgeMedia** | `EdgeKit.Module.Media` | Native Windows SMTC media controls for Spotify, YouTube, and system audio with volume slider and spinning vinyl. |
 
-## Installation
+---
 
-### Requirements
+## Core Suite Features
 
-* Windows 10 or Windows 11
-* .NET 8 SDK or newer
+- **Desktop Widget:** Frameless, translucent widget that stays on your desktop, hides from the Taskbar & `Alt+Tab`, and survives `Win+D`.
+- **Right-Edge Stacked Liquid Droplet Dock:** Drag the widget past the right screen edge to collapse it into stacked color-coded droplets. Hover to peek, scroll to cycle modules, or click a droplet to restore.
+- **Per-Module or Unified Palettes:** Each module brings its own Dark & Light palette, or unify the entire suite under your favorite module's theme.
+- **Near-Zero Idle Footprint:** Software rendering, aggressive idle memory compaction, native Win32 tray integration, and zero background work for disabled modules.
+- **Bilingual (TR / EN):** Switch live between Turkish and English in both the app and installer.
 
-### Build and Run
+---
 
-```powershell
-dotnet build edgeNotes.csproj -c Release
-dotnet run --project edgeNotes.csproj -c Release
+## Repository Architecture
+
+```text
+EdgeKit/
+├── src/
+│   ├── EdgeKit.Core/            # Shared plugin contracts (IEdgeModule, IEdgeKitHost, Loc, ModulePackageManager)
+│   ├── EdgeKit.App/             # Base host app (WidgetWindow, EdgeDockWindow, PluginManager, Settings & Module Store)
+│   ├── EdgeKit.Installer/       # Interactive WPF installer wizard (Standard & Standalone flavors)
+│   └── Modules/
+│       ├── EdgeNotes/           # EdgeKit.Module.Notes.dll + themes + module.json
+│       ├── EdgePomodoro/        # EdgeKit.Module.Pomodoro.dll + sprites + themes + module.json
+│       └── EdgeMedia/           # EdgeKit.Module.Media.dll + vinyl asset + themes + module.json
+├── registry/
+│   └── modules.json             # Official module catalog read by Installer & Settings
+├── scripts/
+│   └── build-release.ps1        # Local release builder (mirrors GitHub Actions)
+├── .github/workflows/
+│   └── release.yml              # Automated CI/CD: builds & publishes all assets on git tag v*
+└── EdgeKit.sln
 ```
 
-### Publish Single-File Executable
+Want to add a new module? See [CONTRIBUTING_MODULES.md](CONTRIBUTING_MODULES.md) for the 4-step workflow.
 
+---
+
+## Building from Source
+
+### Requirements
+- Windows 10 or Windows 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) (or newer)
+
+### Build Solution
 ```powershell
-dotnet publish edgeNotes.csproj -c Release -r win-x64 --self-contained false -o publish
+dotnet build EdgeKit.sln -c Release
+```
+
+### Package Full Local Release
+```powershell
+.\scripts\build-release.ps1
 ```
 
 ## Data Storage
 
-All tasks, history records, and settings are stored locally on your machine:
-
+All settings, tasks, history, and downloaded modules live locally under:
 ```text
-%LocalAppData%\edgeNotes\edgenotes.db
+%LocalAppData%\edgeKit\
+├── app\          # EdgeKit host executable
+├── modules\      # Dynamically loaded module plugins
+└── edgekit.db    # Local SQLite database (auto-migrates legacy edgeNotes DB)
 ```
 
-`edgeNotes` runs completely offline with no network requests, no external accounts, and no telemetry.
+EdgeKit has no accounts and no telemetry. Network requests are made **only** when the installer or Settings fetches `registry/modules.json` or downloads a module package you explicitly selected.

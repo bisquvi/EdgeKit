@@ -1,0 +1,124 @@
+<Window x:Class="edgeNotes.Views.WidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="edgeKit"
+        Width="320"
+        Height="440"
+        MinWidth="270"
+        MinHeight="320"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Border x:Name="RootBorder"
+            CornerRadius="13"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            SnapsToDevicePixels="True"
+            RenderTransformOrigin="1,0.5"
+            MouseLeftButtonDown="RootBorder_MouseLeftButtonDown">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="RootTranslateTransform" X="0" Y="0" />
+        </Border.RenderTransform>
+
+        <Border.ContextMenu>
+            <ContextMenu x:Name="WidgetContextMenu" />
+        </Border.ContextMenu>
+
+        <Grid Margin="14,12,14,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Unified Header: Module Title / Date, Pinned Badge, Module & Common Actions -->
+            <Grid Grid.Row="0" Margin="0,0,0,8" PreviewMouseWheel="Header_PreviewMouseWheel">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="HeaderTitleText"
+                               Text="edgeKit"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               VerticalAlignment="Center" />
+                    <Border x:Name="PinnedBadge"
+                            Visibility="Collapsed"
+                            Background="{DynamicResource AccentBrush}"
+                            CornerRadius="3"
+                            Padding="5,1"
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource Str_PinnedBadge}"
+                                   FontSize="9.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentTextBrush}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="LockButton"
+                            Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE785;"
+                            ToolTip="{DynamicResource Str_TipLockDefault}"
+                            PreviewMouseLeftButtonDown="LockButton_PreviewMouseLeftButtonDown" />
+                    <StackPanel x:Name="ModuleHeaderActionsPanel" Orientation="Horizontal" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE713;"
+                            ToolTip="{DynamicResource Str_MenuSettings}"
+                            Click="OpenSettings_Click" />
+                    <Button Style="{StaticResource IconButtonStyle}"
+                            Content="&#xE8BB;"
+                            ToolTip="{DynamicResource Str_TipHideWidget}"
+                            Click="HideWidget_Click" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Compact Module Switcher Bar (Visible when 2+ modules enabled) -->
+            <Border x:Name="ModuleSwitcherBar"
+                    Grid.Row="1"
+                    Background="{DynamicResource CardBgBrush}"
+                    CornerRadius="8"
+                    Padding="3"
+                    Margin="0,0,0,9"
+                    PreviewMouseWheel="Header_PreviewMouseWheel">
+                <UniformGrid x:Name="ModuleSwitcherGrid" Rows="1" />
+            </Border>
+
+            <!-- Active Module Content Host -->
+            <Grid x:Name="ModuleContentHost" Grid.Row="2" />
+
+            <!-- Bottom-Right Resize Thumb (Hidden when locked) -->
+            <Thumb x:Name="ResizeThumb"
+                   Grid.Row="2"
+                   Width="12"
+                   Height="12"
+                   HorizontalAlignment="Right"
+                   VerticalAlignment="Bottom"
+                   Margin="0,0,-10,-6"
+                   Cursor="SizeNWSE"
+                   DragDelta="ResizeThumb_DragDelta"
+                   DragCompleted="ResizeThumb_DragCompleted">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="Transparent">
+                            <Path Data="M 3,11 L 11,3 M 7,11 L 11,7"
+                                  Stroke="{DynamicResource MutedTextBrush}"
+                                  StrokeThickness="1.2"
+                                  Opacity="0.6" />
+                        </Grid>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
+        </Grid>
+    </Border>
+</Window>

@@ -1,0 +1,216 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Common -->
+    <sys:String x:Key="Str_AppTitle">edgeKit</sys:String>
+    <sys:String x:Key="Str_Today">Bugün</sys:String>
+    <sys:String x:Key="Str_PinnedBadge">Üstte</sys:String>
+    <sys:String x:Key="Str_Close">Kapat</sys:String>
+    <sys:String x:Key="Str_Cancel">İptal</sys:String>
+    <sys:String x:Key="Str_Save">Kaydet</sys:String>
+    <sys:String x:Key="Str_Edit">Düzenle</sys:String>
+    <sys:String x:Key="Str_Delete">Sil</sys:String>
+    <sys:String x:Key="Str_Error">Hata</sys:String>
+    <sys:String x:Key="Str_DeletedSuffix">(Silindi)</sys:String>
+    <sys:String x:Key="Str_UnitHourShort">sa</sys:String>
+    <sys:String x:Key="Str_UnitMinuteShort">dk</sys:String>
+    <sys:String x:Key="Str_UnitDay">gün</sys:String>
+
+    <!-- Widget Header & Context Menu -->
+    <sys:String x:Key="Str_MenuAddTask">Yeni Görev Ekle</sys:String>
+    <sys:String x:Key="Str_MenuLock">Konumu Kilitle</sys:String>
+    <sys:String x:Key="Str_MenuUnlock">Konum Kilidini Aç</sys:String>
+    <sys:String x:Key="Str_MenuPinTop">En Üste Sabitle</sys:String>
+    <sys:String x:Key="Str_MenuUnpinTop">En Üste Sabitlemeyi Kapat</sys:String>
+    <sys:String x:Key="Str_MenuHistory">Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_MenuSettings">Ayarlar</sys:String>
+    <sys:String x:Key="Str_MenuHideToTray">Sistem Tepsisine Gizle</sys:String>
+    <sys:String x:Key="Str_MenuHideWidget">Widget'ı Gizle</sys:String>
+    <sys:String x:Key="Str_MenuShowWidget">Widget'ı Göster</sys:String>
+    <sys:String x:Key="Str_MenuExit">Çıkış</sys:String>
+
+    <!-- Widget Tooltips -->
+    <sys:String x:Key="Str_TipLockDefault">Tek tık: Konumu Kilitle • Çift tık: En Üste Sabitle</sys:String>
+    <sys:String x:Key="Str_TipLockLocked">Konum Kilitli (Tek tık: Kilidi Aç • Çift tık: En Üste Sabitle)</sys:String>
+    <sys:String x:Key="Str_TipLockPinned">En Üste Sabitlendi • Çift tıkla: Normal moda dön • Tek tıkla: Konum kilidi</sys:String>
+    <sys:String x:Key="Str_TipHideWidget">Kapat (Sistem Tepsisine Gizle)</sys:String>
+    <sys:String x:Key="Str_TipAddTask">Görev Ekle</sys:String>
+    <sys:String x:Key="Str_TipEdgeDock">Pencereyi açmak için tıklayın • Önizlemek için üzerine gelin</sys:String>
+    <sys:String x:Key="Str_TipDropletModule">{0} • Açmak için tıklayın • Modül değiştirmek için kaydırın</sys:String>
+    <sys:String x:Key="Str_TrayTooltip">edgeKit - Verimlilik Kümesi</sys:String>
+
+    <!-- Suite Modules -->
+    <sys:String x:Key="Str_ModuleNotes">edgeNotes</sys:String>
+    <sys:String x:Key="Str_ModulePomodoro">edgePomodoro</sys:String>
+    <sys:String x:Key="Str_ModuleMedia">edgeMedia</sys:String>
+    <sys:String x:Key="Str_ModuleNotesShort">Notlar</sys:String>
+    <sys:String x:Key="Str_ModulePomodoroShort">Pomodoro</sys:String>
+    <sys:String x:Key="Str_ModuleMediaShort">Medya</sys:String>
+
+    <!-- Pomodoro Module -->
+    <sys:String x:Key="Str_PomoPhaseReady">Hazır</sys:String>
+    <sys:String x:Key="Str_PomoPhaseWork">Çalışma</sys:String>
+    <sys:String x:Key="Str_PomoPhaseBreak">Mola</sys:String>
+    <sys:String x:Key="Str_PomoPhaseDone">Tamamlandı</sys:String>
+    <sys:String x:Key="Str_PomoSetFormat">Set {0} / {1}</sys:String>
+    <sys:String x:Key="Str_PomoStart">Başlat</sys:String>
+    <sys:String x:Key="Str_PomoPause">Duraklat</sys:String>
+    <sys:String x:Key="Str_PomoResume">Devam Et</sys:String>
+    <sys:String x:Key="Str_PomoReset">Sıfırla</sys:String>
+    <sys:String x:Key="Str_PomoSkip">Sonraki Aşamaya Geç</sys:String>
+    <sys:String x:Key="Str_PomoWorkLabel">Çalışma (dk)</sys:String>
+    <sys:String x:Key="Str_PomoBreakLabel">Mola (dk)</sys:String>
+    <sys:String x:Key="Str_PomoSetsLabel">Set Sayısı</sys:String>
+    <sys:String x:Key="Str_PomoNotifWorkDone">{0}/{1}. çalışma seti bitti! Mola zamanı.</sys:String>
+    <sys:String x:Key="Str_PomoNotifBreakDone">Mola bitti! {0}/{1}. çalışma seti başlıyor.</sys:String>
+    <sys:String x:Key="Str_PomoNotifAllDone">Tebrikler! {0} setlik Pomodoro tamamlandı.</sys:String>
+
+    <!-- Media Module -->
+    <sys:String x:Key="Str_MediaDefaultSource">Medya</sys:String>
+    <sys:String x:Key="Str_MediaNoSource">Aktif medya yok</sys:String>
+    <sys:String x:Key="Str_MediaNothingPlaying">Şu an çalan medya yok</sys:String>
+    <sys:String x:Key="Str_MediaUntitled">Bilinmeyen Medya</sys:String>
+    <sys:String x:Key="Str_MediaHint">Spotify, YouTube veya YouTube Music açın</sys:String>
+    <sys:String x:Key="Str_MediaPlaying">Çalıyor</sys:String>
+    <sys:String x:Key="Str_MediaPaused">Duraklatıldı</sys:String>
+    <sys:String x:Key="Str_MediaPrev">Önceki</sys:String>
+    <sys:String x:Key="Str_MediaNext">Sonraki</sys:String>
+    <sys:String x:Key="Str_MediaPlayPause">Oynat / Duraklat</sys:String>
+    <sys:String x:Key="Str_MediaSeekBack">5 saniye geri</sys:String>
+    <sys:String x:Key="Str_MediaSeekForward">5 saniye ileri</sys:String>
+    <sys:String x:Key="Str_MediaMute">Sesi Kapat / Aç</sys:String>
+
+    <!-- Widget Tabs & Lists -->
+    <sys:String x:Key="Str_TabPermanent">Aylık</sys:String>
+    <sys:String x:Key="Str_TabTemporary">Geçici</sys:String>
+    <sys:String x:Key="Str_TabTemporaryCount">Geçici ({0})</sys:String>
+    <sys:String x:Key="Str_TabCalendar">Takvim</sys:String>
+    <sys:String x:Key="Str_CalEmptyDay">Bu gün için hatırlatıcı yok.</sys:String>
+    <sys:String x:Key="Str_CalReminderPlaceholder">Hatırlatma notu...</sys:String>
+    <sys:String x:Key="Str_CalReminderNotifTitle">Takvim Hatırlatıcı</sys:String>
+    <sys:String x:Key="Str_RatioDaily">Günlük tamamlanma: </sys:String>
+    <sys:String x:Key="Str_RatioTemp">Geçici liste: </sys:String>
+    <sys:String x:Key="Str_PlaceholderDaily">Yeni görev ekle...</sys:String>
+    <sys:String x:Key="Str_PlaceholderTemp">Geçici görev ekle...</sys:String>
+    <sys:String x:Key="Str_EmptyDaily">Henüz görev yok.&#x0a;Aşağıdan günlük görev ekleyin.</sys:String>
+    <sys:String x:Key="Str_EmptyTemp">Geçici liste boş.&#x0a;Buradaki görevler istatistiklere eklenmez.</sys:String>
+
+    <!-- Reminders -->
+    <sys:String x:Key="Str_ReminderTitle">Hatırlatıcı</sys:String>
+    <sys:String x:Key="Str_ReminderNotificationBody">{0} için hatırlatma</sys:String>
+    <sys:String x:Key="Str_ReminderDialogTitle">Hatırlatıcı Ayarla</sys:String>
+    <sys:String x:Key="Str_ReminderModeDaily">Her Gün (Saat)</sys:String>
+    <sys:String x:Key="Str_ReminderModeTimer">Zamanlayıcı</sys:String>
+    <sys:String x:Key="Str_ReminderDailyPrompt">Her gün bu saatte bildirim gönder:</sys:String>
+    <sys:String x:Key="Str_ReminderTimerPrompt">Seçilen süre sonunda tek seferlik bildirim gönder:</sys:String>
+    <sys:String x:Key="Str_HourLabel">Saat</sys:String>
+    <sys:String x:Key="Str_MinuteLabel">Dakika</sys:String>
+    <sys:String x:Key="Str_Preset5m">5 dk</sys:String>
+    <sys:String x:Key="Str_Preset15m">15 dk</sys:String>
+    <sys:String x:Key="Str_Preset30m">30 dk</sys:String>
+    <sys:String x:Key="Str_Preset1h">1 sa</sys:String>
+    <sys:String x:Key="Str_Preset2h">2 sa</sys:String>
+    <sys:String x:Key="Str_ReminderDailyPreview">Her gün {0} saatinde "{1} için hatırlatma" bildirimi gönderilir.</sys:String>
+    <sys:String x:Key="Str_ReminderTimerInvalid">Lütfen en az 1 dakikalık bir süre seçin.</sys:String>
+    <sys:String x:Key="Str_ReminderTimerPreview">{0} sonra (saat {1}) tek seferlik "{2} için hatırlatma" bildirimi gönderilir.</sys:String>
+    <sys:String x:Key="Str_ReminderSummaryDaily">Her gün {0}</sys:String>
+    <sys:String x:Key="Str_ReminderSummaryTimer">Zamanlayıcı: {0}</sys:String>
+    <sys:String x:Key="Str_ReminderTipOn">Hatırlatıcı açık ({0}) • Tek tık: Kapat • Çift tık: Ayarla</sys:String>
+    <sys:String x:Key="Str_ReminderTipOff">Hatırlatıcı kapalı ({0}) • Tek tık: Aç • Çift tık: Ayarla</sys:String>
+
+    <!-- Settings Window -->
+    <sys:String x:Key="Str_SettingsWindowTitle">edgeKit - Ayarlar</sys:String>
+    <sys:String x:Key="Str_SettingsHeader">Ayarlar</sys:String>
+    <sys:String x:Key="Str_SettingsHelpTooltip">Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_SettingsLanguage">Dil / Language</sys:String>
+    <sys:String x:Key="Str_SettingsTheme">Tema</sys:String>
+    <sys:String x:Key="Str_ThemeDark">Koyu Tema</sys:String>
+    <sys:String x:Key="Str_ThemeLight">Açık Tema</sys:String>
+    <sys:String x:Key="Str_SettingsUseUnifiedTheme">Modüller için ortak tema kullan</sys:String>
+    <sys:String x:Key="Str_SettingsUnifiedThemeSource">Ortak Renk Paleti</sys:String>
+    <sys:String x:Key="Str_PaletteNotes">edgeNotes Paleti</sys:String>
+    <sys:String x:Key="Str_PalettePomodoro">edgePomodoro Paleti</sys:String>
+    <sys:String x:Key="Str_PaletteMedia">edgeMedia Paleti</sys:String>
+    <sys:String x:Key="Str_SettingsBackdrop">Arka Plan Efekti</sys:String>
+    <sys:String x:Key="Str_BackdropAcrylic">Acrylic</sys:String>
+    <sys:String x:Key="Str_BackdropMica">Yumuşak Bulanıklık</sys:String>
+    <sys:String x:Key="Str_BackdropNone">Yok</sys:String>
+    <sys:String x:Key="Str_SettingsOpacity">Şeffaflık</sys:String>
+    <sys:String x:Key="Str_SettingsModules">Aktif Modüller</sys:String>
+    <sys:String x:Key="Str_SettingsEnableNotes">edgeNotes (Görev ve Notlar)</sys:String>
+    <sys:String x:Key="Str_SettingsEnablePomodoro">edgePomodoro (Odak Zamanlayıcı)</sys:String>
+    <sys:String x:Key="Str_SettingsEnableMedia">edgeMedia (Müzik ve Video Kontrolü)</sys:String>
+    <sys:String x:Key="Str_SettingsPomodoroSound">Pomodoro süre bitiminde uyarı sesi çal</sys:String>
+    <sys:String x:Key="Str_SettingsLockPosition">Widget konumunu kilitle</sys:String>
+    <sys:String x:Key="Str_SettingsStartWithWindows">Windows ile otomatik başlat</sys:String>
+    <sys:String x:Key="Str_SettingsExitLabel">Uygulamadan Çık</sys:String>
+    <sys:String x:Key="Str_SettingsExitButton">Çık</sys:String>
+    <sys:String x:Key="Str_SettingsOpenDataFolder">Veri Klasörünü Aç</sys:String>
+    <sys:String x:Key="Str_StartupError">Windows ile otomatik başlatma ayarı güncellenemedi. Kayıt defteri izinleri veya güvenlik yazılımı engelliyor olabilir.</sys:String>
+
+    <!-- Help Window (How to Use) -->
+    <sys:String x:Key="Str_HelpWindowTitle">edgeKit - Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_HelpHeader">Nasıl Kullanılır?</sys:String>
+    <sys:String x:Key="Str_HelpSubtitle">Temel kontroller ve kısayollar</sys:String>
+    <sys:String x:Key="Str_HelpLockTitle">Kilit ve Sabitleme</sys:String>
+    <sys:String x:Key="Str_HelpLockDesc">• Tek tık: Konumu ve boyutu kilitler veya açar.&#x0a;• Çift tık: Pencereyi her zaman üstte tutar.</sys:String>
+    <sys:String x:Key="Str_HelpReminderTitle">Hatırlatıcılar</sys:String>
+    <sys:String x:Key="Str_HelpReminderDesc">• Tek tık: Görev hatırlatıcısını açar veya kapatır.&#x0a;• Çift tık: Günlük saat veya zamanlayıcı ayarını açar.</sys:String>
+    <sys:String x:Key="Str_HelpTaskTitle">Görev Düzenleme</sys:String>
+    <sys:String x:Key="Str_HelpTaskDesc">• Göreve çift tık: Metni doğrudan düzenler.&#x0a;• Sürükle-bırak: Görev sırasını değiştirir.</sys:String>
+    <sys:String x:Key="Str_HelpDockTitle">Sağ Kenar Damlaları</sys:String>
+    <sys:String x:Key="Str_HelpDockDesc">• Pencereyi sağ kenara sürükleyin; aktif modüller üst üste damla olarak toplanır.&#x0a;• Üzerine gelin: Damlalar hafifçe açılır ve aktif kart önizlenir.&#x0a;• Kaydırın: Modüller arasında aşağı veya yukarı geçin.&#x0a;• Tıklayın: Seçilen damlanın kartını açar.</sys:String>
+    <sys:String x:Key="Str_HelpTabsTitle">Aylık ve Geçici Liste</sys:String>
+    <sys:String x:Key="Str_HelpTabsDesc">• Aylık: Her gece sıfırlanır ve geçmişe kaydedilir.&#x0a;• Geçici: Tek seferlik notlar içindir, istatistiğe eklenmez.</sys:String>
+    <sys:String x:Key="Str_HelpTrayTitle">Sistem Tepsisi ve Kısayollar</sys:String>
+    <sys:String x:Key="Str_HelpTrayDesc">• Tepsi simgesine çift tık: Pencereyi gizler veya gösterir.&#x0a;• Ctrl + N: Yeni görev alanına odaklanır.</sys:String>
+
+    <!-- History Window -->
+    <sys:String x:Key="Str_HistoryWindowTitle">edgeKit - Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_HistoryHeader">Geçmiş ve İstatistikler</sys:String>
+    <sys:String x:Key="Str_HistorySubtitleDefault">Günlük tamamlanma geçmişi ve görev serileri</sys:String>
+    <sys:String x:Key="Str_HistorySummaryFormat">{0} gün • {1}/{2} tamamlanma (%{3:0.#})</sys:String>
+    <sys:String x:Key="Str_FilterStart">Başlangıç</sys:String>
+    <sys:String x:Key="Str_FilterEnd">Bitiş</sys:String>
+    <sys:String x:Key="Str_FilterTask">Görev Filtresi</sys:String>
+    <sys:String x:Key="Str_FilterAllTasks">Tüm Görevler</sys:String>
+    <sys:String x:Key="Str_Preset30Days">Son 30 Gün</sys:String>
+    <sys:String x:Key="Str_PresetAll">Tümü</sys:String>
+    <sys:String x:Key="Str_TabDailyHistory">Günlük Geçmiş</sys:String>
+    <sys:String x:Key="Str_TabTaskStats">Görev İstatistikleri</sys:String>
+    <sys:String x:Key="Str_EmptyHistory">Seçili filtreye uygun geçmiş kaydı bulunamadı.</sys:String>
+    <sys:String x:Key="Str_StatusCompleted">Tamamlandı</sys:String>
+    <sys:String x:Key="Str_StatusNotCompleted">Tamamlanmadı</sys:String>
+    <sys:String x:Key="Str_ColTask">Görev</sys:String>
+    <sys:String x:Key="Str_ColTotalCompletions">Toplam Tamamlama</sys:String>
+    <sys:String x:Key="Str_ColTrackedDays">Takip Günü</sys:String>
+    <sys:String x:Key="Str_ColRate">Oran</sys:String>
+    <sys:String x:Key="Str_ColStreak">Mevcut Seri</sys:String>
+    <sys:String x:Key="Str_ExportCsv">CSV Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportJson">JSON Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportCsvTitle">Geçmişi CSV Olarak Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportCsvFilter">CSV Dosyası (*.csv)|*.csv</sys:String>
+    <sys:String x:Key="Str_ExportCsvSuccess">CSV dosyası başarıyla kaydedildi.</sys:String>
+    <sys:String x:Key="Str_ExportJsonTitle">Geçmişi JSON Olarak Dışa Aktar</sys:String>
+    <sys:String x:Key="Str_ExportJsonFilter">JSON Dosyası (*.json)|*.json</sys:String>
+    <sys:String x:Key="Str_ExportJsonSuccess">JSON dosyası başarıyla kaydedildi.</sys:String>
+    <sys:String x:Key="Str_ExportTitle">Dışa Aktarma</sys:String>
+    <sys:String x:Key="Str_ExportError">Dışa aktarma hatası: {0}</sys:String>
+    <sys:String x:Key="Str_PercentFormat">%{0:0.#}</sys:String>
+
+    <!-- Module Manager & Store -->
+    <sys:String x:Key="Str_ModulesInstalledHeader">Yüklü Modüller</sys:String>
+    <sys:String x:Key="Str_ModulesAvailableHeader">İndirilebilir Modüller</sys:String>
+    <sys:String x:Key="Str_ModulesRefresh">Yenile</sys:String>
+    <sys:String x:Key="Str_ModulesDownload">İndir</sys:String>
+    <sys:String x:Key="Str_ModulesDownloading">İndiriliyor...</sys:String>
+    <sys:String x:Key="Str_ModulesUninstall">Kaldır</sys:String>
+    <sys:String x:Key="Str_ModulesAllInstalled">Katalogdaki tüm modüller yüklü.</sys:String>
+    <sys:String x:Key="Str_ModulesLoadingCatalog">Modül kataloğu yükleniyor...</sys:String>
+    <sys:String x:Key="Str_ModulesCatalogError">Katalog alınamadı (çevrimdışı veya erişim hatası).</sys:String>
+    <sys:String x:Key="Str_ModulesNoneInstalled">Henüz yüklü modül yok. Aşağıdan modül indirebilirsiniz.</sys:String>
+    <sys:String x:Key="Str_ModulesDownloadError">Modül indirilemedi: {0}</sys:String>
+    <sys:String x:Key="Str_ModulesUninstallConfirm">{0} modülünü kaldırmak istiyor musunuz? Verileriniz korunacaktır.</sys:String>
+
+</ResourceDictionary>

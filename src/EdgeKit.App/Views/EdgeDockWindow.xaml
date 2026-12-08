@@ -1,0 +1,29 @@
+<Window x:Class="edgeNotes.Views.EdgeDockWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="edgeKit Dock"
+        Width="54"
+        Height="210"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ResizeMode="NoResize">
+
+    <Grid x:Name="StackRoot"
+          Background="Transparent"
+          RenderTransformOrigin="1,0.5"
+          MouseEnter="StackRoot_MouseEnter"
+          MouseLeave="StackRoot_MouseLeave"
+          PreviewMouseWheel="StackRoot_PreviewMouseWheel">
+        <Grid.RenderTransform>
+            <ScaleTransform x:Name="StackScale" ScaleX="1" ScaleY="1" />
+        </Grid.RenderTransform>
+
+        <!-- Dynamically populated vertical stack of liquid droplets (1..3 enabled modules) -->
+        <Grid x:Name="DropletsHost"
+              HorizontalAlignment="Right"
+              VerticalAlignment="Center" />
+    </Grid>
+</Window>

@@ -1,0 +1,538 @@
+<UserControl x:Class="edgeNotes.Views.Modules.NotesModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="Transparent">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Sub-header: Completion Ratio -->
+        <StackPanel x:Name="RatioPanel" Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+            <TextBlock x:Name="RatioLabelText"
+                       Text="{DynamicResource Str_RatioDaily}"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource SecondaryTextBrush}" />
+            <TextBlock x:Name="RatioTextBlock"
+                       Text="0/0"
+                       FontSize="11.5"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource PrimaryTextBrush}" />
+        </StackPanel>
+
+        <!-- Subtle Progress Bar -->
+        <Border x:Name="ProgressTrack"
+                Grid.Row="1"
+                Height="3.5"
+                CornerRadius="1.5"
+                Background="{DynamicResource CardBgBrush}"
+                Margin="0,0,0,9">
+            <Border x:Name="ProgressFill"
+                    HorizontalAlignment="Left"
+                    Width="0"
+                    CornerRadius="1.5"
+                    Background="{DynamicResource AccentBrush}" />
+        </Border>
+
+        <!-- Segmented Tab Switcher: Aylık | Geçici | Takvim -->
+        <Border Grid.Row="2"
+                Background="{DynamicResource CardBgBrush}"
+                CornerRadius="7"
+                Padding="3"
+                Margin="0,0,0,9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border x:Name="PermanentTabBorder"
+                        Grid.Column="0"
+                        CornerRadius="5"
+                        Padding="4,4"
+                        Cursor="Hand"
+                        Background="{DynamicResource AccentBrush}"
+                        MouseLeftButtonUp="PermanentTab_Click">
+                    <TextBlock x:Name="PermanentTabText"
+                               Text="{DynamicResource Str_TabPermanent}"
+                               HorizontalAlignment="Center"
+                               FontSize="11"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentTextBrush}" />
+                </Border>
+
+                <Border x:Name="TempTabBorder"
+                        Grid.Column="1"
+                        CornerRadius="5"
+                        Padding="4,4"
+                        Cursor="Hand"
+                        Background="Transparent"
+                        MouseLeftButtonUp="TempTab_Click">
+                    <TextBlock x:Name="TempTabText"
+                               Text="{DynamicResource Str_TabTemporary}"
+                               HorizontalAlignment="Center"
+                               FontSize="11"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+
+                <Border x:Name="CalendarTabBorder"
+                        Grid.Column="2"
+                        CornerRadius="5"
+                        Padding="4,4"
+                        Cursor="Hand"
+                        Background="Transparent"
+                        MouseLeftButtonUp="CalendarTab_Click">
+                    <TextBlock x:Name="CalendarTabText"
+                               Text="{DynamicResource Str_TabCalendar}"
+                               HorizontalAlignment="Center"
+                               FontSize="11"
+                               FontWeight="Medium"
+                               Foreground="{DynamicResource SecondaryTextBrush}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Task List (Drag & Drop Reorderable) -->
+        <Grid x:Name="TaskListContainer" Grid.Row="3">
+            <TextBlock x:Name="EmptyStateText"
+                       Text="{DynamicResource Str_EmptyDaily}"
+                       TextAlignment="Center"
+                       VerticalAlignment="Center"
+                       HorizontalAlignment="Center"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource MutedTextBrush}"
+                       Visibility="Collapsed" />
+
+            <ListBox x:Name="TaskListBox"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     HorizontalContentAlignment="Stretch"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.CanContentScroll="False"
+                     PreviewMouseLeftButtonDown="TaskListBox_PreviewMouseLeftButtonDown"
+                     PreviewMouseLeftButtonUp="TaskListBox_PreviewMouseLeftButtonUp"
+                     PreviewMouseMove="TaskListBox_PreviewMouseMove"
+                     LostMouseCapture="TaskListBox_LostMouseCapture">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0,0,0,4" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Border x:Name="ItemBorder"
+                                CornerRadius="6"
+                                Padding="8,7"
+                                BorderThickness="1"
+                                BorderBrush="Transparent"
+                                Background="Transparent">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox Grid.Column="0"
+                                          Style="{StaticResource TaskCheckBoxStyle}"
+                                          IsChecked="{Binding IsCompleted, Mode=TwoWay}"
+                                          Click="TaskCheckBox_Click"
+                                          Margin="0,0,10,0" />
+
+                                <!-- Read-only Title + Active Reminder Badge -->
+                                <StackPanel x:Name="TitlePanel"
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center">
+                                    <TextBlock x:Name="TitleText"
+                                               Text="{Binding Title}"
+                                               FontSize="13"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"
+                                               MouseLeftButtonDown="TaskTitle_MouseLeftButtonDown" />
+                                    <StackPanel x:Name="ReminderBadge"
+                                                Orientation="Horizontal"
+                                                Visibility="Collapsed"
+                                                Margin="0,2,0,0">
+                                        <TextBlock Text="&#xE823;"
+                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontSize="9.5"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource AccentBrush}"
+                                                   Margin="0,0,3,0" />
+                                        <TextBlock Text="{Binding ReminderBadgeText}"
+                                                   FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource AccentBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Inline Edit TextBox -->
+                                <TextBox x:Name="EditBox"
+                                         Grid.Column="1"
+                                         Text="{Binding Title, UpdateSourceTrigger=Explicit}"
+                                         Visibility="Collapsed"
+                                         FontSize="13"
+                                         Padding="4,2"
+                                         Background="{DynamicResource InputBgBrush}"
+                                         Foreground="{DynamicResource PrimaryTextBrush}"
+                                         CaretBrush="{DynamicResource PrimaryTextBrush}"
+                                         BorderBrush="{DynamicResource AccentBrush}"
+                                         BorderThickness="1"
+                                         KeyDown="EditBox_KeyDown"
+                                         LostFocus="EditBox_LostFocus" />
+
+                                <!-- Hover Actions: Reminder, Edit & Delete -->
+                                <StackPanel x:Name="ActionButtons"
+                                            Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            Opacity="0"
+                                            IsHitTestVisible="False"
+                                            Margin="4,0,0,0">
+                                    <Button x:Name="ReminderButton"
+                                            Style="{StaticResource IconButtonStyle}"
+                                            Width="22" Height="22" FontSize="11"
+                                            Content="&#xE823;"
+                                            ToolTip="{Binding ReminderToolTip}"
+                                            PreviewMouseLeftButtonDown="ReminderButton_PreviewMouseLeftButtonDown" />
+                                    <Button Style="{StaticResource IconButtonStyle}"
+                                            Width="22" Height="22" FontSize="11"
+                                            Content="&#xE70F;"
+                                            ToolTip="{DynamicResource Str_Edit}"
+                                            Click="EditTask_Click" />
+                                    <Button Style="{StaticResource IconButtonStyle}"
+                                            Width="22" Height="22" FontSize="11"
+                                            Content="&#xE711;"
+                                            ToolTip="{DynamicResource Str_Delete}"
+                                            Click="DeleteTask_Click" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <DataTemplate.Triggers>
+                            <Trigger SourceName="ItemBorder" Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBgBrush}" />
+                                <Setter TargetName="ActionButtons" Property="Opacity" Value="1" />
+                                <Setter TargetName="ActionButtons" Property="IsHitTestVisible" Value="True" />
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsPermanent}" Value="False">
+                                <Setter TargetName="ReminderButton" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsPermanent}" Value="True" />
+                                    <Condition Binding="{Binding ReminderEnabled}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="ReminderButton" Property="Background" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="ReminderButton" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+                                <Setter TargetName="ReminderBadge" Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                            <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                <Setter TargetName="TitleText" Property="TextDecorations" Value="Strikethrough" />
+                                <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsEditing}" Value="True">
+                                <Setter TargetName="TitlePanel" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="EditBox" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="ActionButtons" Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+
+        <!-- Footer: Add Task Input -->
+        <Grid x:Name="AddTaskFooter" Grid.Row="4" Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0"
+                    CornerRadius="6"
+                    Background="{DynamicResource InputBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    Padding="8,5">
+                <Grid>
+                    <TextBlock x:Name="PlaceholderText"
+                               Text="{DynamicResource Str_PlaceholderDaily}"
+                               FontSize="12.5"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               VerticalAlignment="Center"
+                               IsHitTestVisible="False" />
+                    <TextBox x:Name="NewTaskTextBox"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             FontSize="12.5"
+                             Foreground="{DynamicResource PrimaryTextBrush}"
+                             CaretBrush="{DynamicResource PrimaryTextBrush}"
+                             VerticalContentAlignment="Center"
+                             TextChanged="NewTaskTextBox_TextChanged"
+                             KeyDown="NewTaskTextBox_KeyDown" />
+                </Grid>
+            </Border>
+
+            <Button Grid.Column="1"
+                    Margin="6,0,0,0"
+                    Width="30"
+                    Height="30"
+                    Style="{StaticResource AccentButtonStyle}"
+                    Padding="0"
+                    Content="+"
+                    FontSize="16"
+                    ToolTip="{DynamicResource Str_TipAddTask}"
+                    Click="AddTaskButton_Click" />
+        </Grid>
+
+        <!-- Minimalist Current-Year Calendar View (Visible only on Takvim tab) -->
+        <Grid x:Name="CalendarViewContainer" Grid.Row="3" Grid.RowSpan="2" Visibility="Collapsed">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Month Header (Locked to Current Year) -->
+            <Grid Grid.Row="0" Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="CalPrevMonthBtn"
+                        Grid.Column="0"
+                        Style="{StaticResource IconButtonStyle}"
+                        Width="22" Height="22" FontSize="10"
+                        Content="&#xE76B;"
+                        Click="CalPrevMonth_Click" />
+
+                <TextBlock x:Name="CalMonthTitleText"
+                           Grid.Column="1"
+                           Text="Aralık 2026"
+                           FontSize="12.5"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                <Button x:Name="CalNextMonthBtn"
+                        Grid.Column="2"
+                        Style="{StaticResource IconButtonStyle}"
+                        Width="22" Height="22" FontSize="10"
+                        Content="&#xE76C;"
+                        Click="CalNextMonth_Click" />
+            </Grid>
+
+            <!-- Weekday Labels (Mon..Sun) -->
+            <UniformGrid x:Name="CalWeekdaysGrid" Grid.Row="1" Columns="7" Margin="0,0,0,2" />
+
+            <!-- Calendar Days Grid (7x5 or 7x6 compact) -->
+            <Border Grid.Row="2"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="3,3"
+                    Margin="0,0,0,6">
+                <UniformGrid x:Name="CalDaysGrid" Columns="7" />
+            </Border>
+
+            <!-- Selected Day Reminders Panel (View, Edit, Delete, Add) -->
+            <Border Grid.Row="3"
+                    Background="{DynamicResource CardBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="8,6">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,4">
+                        <TextBlock x:Name="CalSelectedDateText"
+                                   Text="6 Aralık"
+                                   FontSize="11"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   HorizontalAlignment="Left" />
+                        <TextBlock x:Name="CalEditModeBadge"
+                                   Text="{DynamicResource Str_Edit}"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource AccentBrush}"
+                                   HorizontalAlignment="Right"
+                                   Visibility="Collapsed" />
+                    </Grid>
+
+                    <Grid Grid.Row="1" MinHeight="48">
+                        <TextBlock x:Name="CalEmptyText"
+                                   Text="{DynamicResource Str_CalEmptyDay}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Visibility="Collapsed" />
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl x:Name="CalRemindersList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="5"
+                                                Padding="5,3"
+                                                Margin="0,0,0,3"
+                                                Background="{DynamicResource HoverBgBrush}">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Border Grid.Column="0"
+                                                        Background="{DynamicResource AccentBrush}"
+                                                        CornerRadius="3"
+                                                        Padding="5,1"
+                                                        Margin="0,0,6,0"
+                                                        VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Time}"
+                                                               FontSize="10"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource AccentTextBrush}" />
+                                                </Border>
+
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding Title}"
+                                                           ToolTip="{Binding Title}"
+                                                           FontSize="11.5"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource PrimaryTextBrush}" />
+
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="4,0,0,0">
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Width="20" Height="20" FontSize="10"
+                                                            Content="&#xE70F;"
+                                                            ToolTip="{DynamicResource Str_Edit}"
+                                                            Click="EditCalReminder_Click" />
+                                                    <Button Style="{StaticResource IconButtonStyle}"
+                                                            Width="20" Height="20" FontSize="10"
+                                                            Content="&#xE711;"
+                                                            ToolTip="{DynamicResource Str_Delete}"
+                                                            Click="DeleteCalReminder_Click" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- Compact Add / Edit Calendar Reminder Bar -->
+                    <Grid Grid.Row="2" Margin="0,5,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                CornerRadius="5"
+                                Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Padding="3,2"
+                                Margin="0,0,4,0">
+                            <TextBox x:Name="CalTimeTextBox"
+                                     Text="09:00"
+                                     MaxLength="5"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     FontSize="11"
+                                     TextAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     CaretBrush="{DynamicResource PrimaryTextBrush}"
+                                     KeyDown="CalInput_KeyDown" />
+                        </Border>
+
+                        <Border Grid.Column="1"
+                                CornerRadius="5"
+                                Background="{DynamicResource InputBgBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}"
+                                BorderThickness="1"
+                                Padding="6,2">
+                            <Grid>
+                                <TextBlock x:Name="CalPlaceholderText"
+                                           Text="{DynamicResource Str_CalReminderPlaceholder}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           VerticalAlignment="Center"
+                                           IsHitTestVisible="False" />
+                                <TextBox x:Name="CalTitleTextBox"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         FontSize="11"
+                                         VerticalContentAlignment="Center"
+                                         Foreground="{DynamicResource PrimaryTextBrush}"
+                                         CaretBrush="{DynamicResource PrimaryTextBrush}"
+                                         TextChanged="CalTitleTextBox_TextChanged"
+                                         KeyDown="CalInput_KeyDown" />
+                            </Grid>
+                        </Border>
+
+                        <Button x:Name="CalCancelEditButton"
+                                Grid.Column="2"
+                                Margin="4,0,0,0"
+                                Width="24"
+                                Height="24"
+                                Style="{StaticResource IconButtonStyle}"
+                                Content="&#xE711;"
+                                ToolTip="{DynamicResource Str_Cancel}"
+                                Visibility="Collapsed"
+                                Click="CancelEditCalReminder_Click" />
+
+                        <Button x:Name="CalSubmitButton"
+                                Grid.Column="3"
+                                Margin="4,0,0,0"
+                                Width="26"
+                                Height="24"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Padding="0"
+                                Content="+"
+                                FontSize="14"
+                                Click="AddCalReminder_Click" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

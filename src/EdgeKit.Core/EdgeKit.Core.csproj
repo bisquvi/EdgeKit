@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>EdgeKit.Core</AssemblyName>
+    <RootNamespace>EdgeKit.Core</RootNamespace>
+    <Version>2.0.0</Version>
+    <Authors>EdgeKit</Authors>
+    <Description>Shared plugin contracts, localization, and module package manager for EdgeKit</Description>
+  </PropertyGroup>
+
+</Project>
