@@ -326,7 +326,7 @@ public partial class CalculationModuleView : UserControl
 
         CategoryComboBox.SelectedIndex = 0;
         _activeCategory = UnitCategory.Currency;
-        PopulateUnitsForCategory(_activeCategory);
+        PopulateUnitsForCategory(_activeCategory, defaultFromIdx: 1, defaultToIdx: 0);
         _isInitializingConverter = false;
         UpdateConversion();
     }

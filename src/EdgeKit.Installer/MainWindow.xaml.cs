@@ -36,7 +36,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InstallPathText.Text = EdgeKitPaths.DataDirectory;
-        FlavorText.Text = IsStandaloneInstaller ? "v2.0 (Standalone)" : "v2.0 (.NET 8)";
+        var asmVer = typeof(MainWindow).Assembly.GetName().Version;
+        var verLabel = asmVer != null ? $"v{asmVer.Major}.{asmVer.Minor}.{Math.Max(0, asmVer.Build)}" : "v2.1.3";
+        FlavorText.Text = IsStandaloneInstaller ? $"{verLabel} (Standalone)" : $"{verLabel} (.NET 8)";
         Loaded += OnLoaded;
     }
 

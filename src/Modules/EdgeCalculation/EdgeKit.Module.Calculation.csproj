@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>EdgeKit.Module.Calculation</AssemblyName>
     <RootNamespace>EdgeKit.Module.Calculation</RootNamespace>
-    <Version>2.1.0</Version>
+    <Version>2.1.3</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 

@@ -33,7 +33,7 @@ Choose the installer that fits your machine:
 
 1. Launch **EdgeKit Setup** and select at least one module (`edgeNotes`, `edgePomodoro`, `edgeMedia`, `edgeCalculation`, etc.).
 2. EdgeKit installs cleanly to `%LocalAppData%\edgeKit\` with optional Desktop & Start Menu shortcuts.
-3. Open **Settings** anytime to toggle modules on/off, uninstall them, or download newly published modules from the catalog.
+3. Open **Settings** anytime to toggle modules on/off, update or uninstall them, or download newly published modules from the catalog.
 
 <div align="center">
   <table>
@@ -120,6 +120,25 @@ Every module ships with its own handcrafted **Light** and **Dark** color palette
 | Inline edit task *(edgeNotes)* | Double-click task text |
 | Reorder tasks *(edgeNotes)* | Drag and drop task rows |
 | Focus new task input *(edgeNotes)* | `Ctrl + N` |
+
+---
+
+## How It Compares
+
+| Feature | EdgeKit | TickTick | Microsoft To Do | Rainmeter |
+| :--- | :---: | :---: | :---: | :---: |
+| Open source & 100% free | ✅ | ❌ | ❌ | ✅ |
+| No account required | ✅ | ❌ | ❌ | ✅ |
+| Offline-first, data stays on your PC | ✅ | ❌ | ❌ | ✅ |
+| Pick-your-modules installer & 1-click module manager | ✅ | ❌ | ❌ | ⚠️ |
+| Desktop widget + right-edge collapsible droplet dock | ✅ | ⚠️ | ❌ | ⚠️ |
+| Daily habit auto-reset, calendar reminders & CSV/JSON export | ✅ | ✅ | ⚠️ | ❌ |
+| Focus / Pomodoro timer & break notifications | ✅ | ✅ | ❌ | ⚠️ |
+| Native Windows media & volume controls | ✅ | ❌ | ❌ | ⚠️ |
+| Built-in scientific calculator & unit/currency converter | ✅ | ❌ | ❌ | ⚠️ |
+| Ultra-low idle footprint (native Windows UI, no Electron) | ✅ | ❌ | ✅ | ✅ |
+
+<sub>✅ yes · ⚠️ partial, manual skin configuration, or paid plan only · ❌ no. Based on each product's public Windows desktop offering as of December 2026. Spot something outdated? <a href="https://github.com/bisquvi/EdgeKit/issues">Open an issue</a>.</sub>
 
 ---
 

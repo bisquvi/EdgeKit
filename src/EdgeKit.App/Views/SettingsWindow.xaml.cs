@@ -17,6 +17,7 @@ public partial class SettingsWindow : Window
     private readonly PluginManager _pluginManager;
     private readonly Action<AppSettings> _onSettingsChanged;
     private readonly Action<string, bool> _onModuleInstalledOrRemoved;
+    private readonly Func<string, string, string, bool, bool, IEdgeModule?> _onModuleUpdated;
     private readonly Action _onExitRequested;
     private readonly DispatcherTimer _opacitySaveTimer;
 
@@ -30,6 +31,7 @@ public partial class SettingsWindow : Window
         PluginManager pluginManager,
         Action<AppSettings> onSettingsChanged,
         Action<string, bool> onModuleInstalledOrRemoved,
+        Func<string, string, string, bool, bool, IEdgeModule?> onModuleUpdated,
         Action onExitRequested)
     {
         InitializeComponent();
@@ -38,6 +40,7 @@ public partial class SettingsWindow : Window
         _pluginManager = pluginManager;
         _onSettingsChanged = onSettingsChanged;
         _onModuleInstalledOrRemoved = onModuleInstalledOrRemoved;
+        _onModuleUpdated = onModuleUpdated;
         _onExitRequested = onExitRequested;
 
         _opacitySaveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
@@ -131,6 +134,7 @@ public partial class SettingsWindow : Window
         }
 
         var secondaryStyle = TryFindResource("SecondaryButtonStyle") as Style;
+        var accentStyle = TryFindResource("AccentButtonStyle") as Style;
 
         foreach (var mod in modules)
         {
@@ -163,6 +167,12 @@ public partial class SettingsWindow : Window
             Grid.SetColumn(cb, 0);
             row.Children.Add(cb);
 
+            var actionsPanel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
             var uninstallBtn = new Button
             {
                 Content = Loc.Get("Str_ModulesUninstall", "Kaldır"),
@@ -171,6 +181,29 @@ public partial class SettingsWindow : Window
                 VerticalAlignment = VerticalAlignment.Center
             };
             if (secondaryStyle != null) uninstallBtn.Style = secondaryStyle;
+
+            // Check if a newer version exists in the remote catalog
+            var catalogMatch = _catalog?.Modules.FirstOrDefault(c =>
+                string.Equals(c.Id, mod.Id, StringComparison.OrdinalIgnoreCase));
+            if (catalogMatch != null && IsNewerVersion(catalogMatch.Version, mod.Version))
+            {
+                var updateBtn = new Button
+                {
+                    Content = Loc.Format("Str_ModulesUpdate", catalogMatch.Version),
+                    Padding = new Thickness(9, 3, 9, 3),
+                    FontSize = 11,
+                    Margin = new Thickness(0, 0, 6, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                if (accentStyle != null) updateBtn.Style = accentStyle;
+
+                var capturedCatalogEntry = catalogMatch;
+                updateBtn.Click += async (_, _) =>
+                    await UpdateInstalledModuleAsync(modId, capturedCatalogEntry, updateBtn, uninstallBtn);
+
+                actionsPanel.Children.Add(updateBtn);
+            }
+
             var modDisplay = mod.DisplayName;
             uninstallBtn.Click += (_, _) =>
             {
@@ -191,8 +224,9 @@ public partial class SettingsWindow : Window
                 _isLoading = false;
             };
 
-            Grid.SetColumn(uninstallBtn, 1);
-            row.Children.Add(uninstallBtn);
+            actionsPanel.Children.Add(uninstallBtn);
+            Grid.SetColumn(actionsPanel, 1);
+            row.Children.Add(actionsPanel);
             InstalledModulesPanel.Children.Add(row);
 
             // Render optional module-specific settings (e.g. Pomodoro notification sound)
@@ -240,7 +274,79 @@ public partial class SettingsWindow : Window
             RefreshCatalogButton.IsEnabled = true;
         }
 
+        var prevLoading = _isLoading;
+        _isLoading = true;
+        RebuildInstalledModulesUI();
         RebuildAvailableModulesUI();
+        _isLoading = prevLoading;
+    }
+
+    private static bool IsNewerVersion(string? catalogVersion, string? installedVersion)
+    {
+        if (!TryParseCleanVersion(catalogVersion, out var catVer)) return false;
+        if (!TryParseCleanVersion(installedVersion, out var instVer)) return true;
+        return catVer > instVer;
+    }
+
+    private static bool TryParseCleanVersion(string? raw, out Version version)
+    {
+        version = new Version(0, 0, 0);
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+
+        var cleaned = raw.Trim().TrimStart('v', 'V');
+        var dashIdx = cleaned.IndexOf('-');
+        if (dashIdx > 0) cleaned = cleaned[..dashIdx];
+
+        if (!Version.TryParse(cleaned, out var parsed) || parsed == null) return false;
+        version = new Version(
+            Math.Max(0, parsed.Major),
+            Math.Max(0, parsed.Minor),
+            Math.Max(0, parsed.Build),
+            Math.Max(0, parsed.Revision));
+        return true;
+    }
+
+    private async Task UpdateInstalledModuleAsync(
+        string moduleId,
+        ModuleCatalogEntry entry,
+        Button updateBtn,
+        Button uninstallBtn)
+    {
+        updateBtn.IsEnabled = false;
+        uninstallBtn.IsEnabled = false;
+        updateBtn.Content = Loc.Get("Str_ModulesUpdating", "Güncelleniyor...");
+
+        var wasEnabled = _settings.IsModuleEnabled(moduleId);
+        var wasActive = string.Equals(_settings.ActiveModuleId, moduleId, StringComparison.OrdinalIgnoreCase);
+
+        try
+        {
+            // Download and extract new files BEFORE unloading the running module so network errors leave the module untouched
+            var targetDir = await ModulePackageManager.DownloadAndInstallModuleAsync(entry);
+            var reloaded = _onModuleUpdated(moduleId, targetDir, entry.EntryAssembly, wasEnabled, wasActive);
+            if (reloaded == null)
+            {
+                throw new InvalidOperationException("Updated module assembly could not be loaded.");
+            }
+
+            _isLoading = true;
+            RebuildUnifiedThemeCombo();
+            RebuildInstalledModulesUI();
+            RebuildAvailableModulesUI();
+            _isLoading = false;
+        }
+        catch (Exception ex)
+        {
+            updateBtn.IsEnabled = true;
+            uninstallBtn.IsEnabled = true;
+            updateBtn.Content = Loc.Format("Str_ModulesUpdate", entry.Version);
+            MessageBox.Show(
+                this,
+                Loc.Format("Str_ModulesUpdateError", ex.Message),
+                "edgeKit",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
     }
 
     private void RebuildAvailableModulesUI()

@@ -205,6 +205,9 @@
     <sys:String x:Key="Str_ModulesRefresh">Yenile</sys:String>
     <sys:String x:Key="Str_ModulesDownload">İndir</sys:String>
     <sys:String x:Key="Str_ModulesDownloading">İndiriliyor...</sys:String>
+    <sys:String x:Key="Str_ModulesUpdate">Güncelle (v{0})</sys:String>
+    <sys:String x:Key="Str_ModulesUpdating">Güncelleniyor...</sys:String>
+    <sys:String x:Key="Str_ModulesUpdateError">Modül güncellenemedi: {0}</sys:String>
     <sys:String x:Key="Str_ModulesUninstall">Kaldır</sys:String>
     <sys:String x:Key="Str_ModulesAllInstalled">Katalogdaki tüm modüller yüklü.</sys:String>
     <sys:String x:Key="Str_ModulesLoadingCatalog">Modül kataloğu yükleniyor...</sys:String>

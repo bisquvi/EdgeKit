@@ -79,7 +79,7 @@ public static class ModulePackageManager
         return new ModuleCatalog
         {
             SchemaVersion = 1,
-            AppVersion = "2.1.0",
+            AppVersion = "2.1.3",
             AppPackages = new AppPackageDownloads
             {
                 FrameworkDependentUrl = $"{dlBase}/EdgeKit-App-win-x64.zip",
@@ -130,7 +130,7 @@ public static class ModulePackageManager
                 {
                     Id = "edge-calculation",
                     Name = "edgeCalculation",
-                    Version = "2.1.0",
+                    Version = "2.1.3",
                     IconGlyph = "\uE8EF",
                     AccentHex = "#F28B82",
                     DescriptionTr = "Normal/bilimsel hesap makinesi ve para birimi, ağırlık, uzunluk, sıcaklık, hacim, alan, hız ve veri birim çevirici.",
