@@ -16,7 +16,7 @@ public partial class CalculationModuleView : UserControl
     private bool _isScientificMode;
     private bool _useDegrees = true;
     private bool _justEvaluated;
-    private bool _isInitializingConverter;
+    private bool _isInitializingConverter = true;
 
     private string _currentExpression = string.Empty;
     private UnitCategory _activeCategory = UnitCategory.Currency;
@@ -459,6 +459,9 @@ public partial class CalculationModuleView : UserControl
 
     private void UpdateConversion()
     {
+        if (FromUnitComboBox == null || ToUnitComboBox == null || ToValueText == null || FromValueBox == null)
+            return;
+
         if (FromUnitComboBox.SelectedItem is not ComboBoxItem fromItem || fromItem.Tag is not UnitItem fromUnit ||
             ToUnitComboBox.SelectedItem is not ComboBoxItem toItem || toItem.Tag is not UnitItem toUnit)
         {

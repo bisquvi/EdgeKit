@@ -107,7 +107,24 @@ public partial class WidgetWindow : Window
     {
         if (_moduleViews.ContainsKey(module.Id)) return;
 
-        var view = module.CreateView();
+        UIElement view;
+        try
+        {
+            view = module.CreateView();
+        }
+        catch (Exception ex)
+        {
+            view = new TextBlock
+            {
+                Text = $"{module.DisplayName} failed to load:\n{ex.Message}",
+                TextWrapping = TextWrapping.Wrap,
+                VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(12),
+                Foreground = TryFindResource("SecondaryTextBrush") as Brush ?? Brushes.Gray
+            };
+        }
+
         _moduleViews[module.Id] = view;
         ModuleContentHost.Children.Add(view);
     }
