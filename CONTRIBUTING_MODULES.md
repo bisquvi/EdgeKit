@@ -1,12 +1,13 @@
-# Yeni Modül Ekleme Rehberi (Adding a New EdgeKit Module)
+# Adding a New EdgeKit Module
 
-EdgeKit tamamen dinamik plugin mimarisiyle çalışır. Yeni bir modül (ör. `EdgeClipboard` veya `EdgeWeather`) eklemek ve tüm kullanıcılara dağıtmak **4 adımda** tamamlanır.
+EdgeKit uses a dynamic plugin architecture powered by `EdgeKit.Core` and `.NET AssemblyLoadContext`.  
+Adding a brand-new module (for example, `EdgeClipboard` or `EdgeWeather`) and publishing it to all users takes **4 steps**.
 
 ---
 
-## 1. Modül Projesini Oluştur
+## 1. Create the Module Project
 
-`src/Modules/EdgeYeniModul/` klasöründe `EdgeKit.Core` projesine referans veren bir WPF Class Library oluştur:
+Create a new WPF Class Library under `src/Modules/EdgeMyModule/` referencing `EdgeKit.Core`:
 
 ```xml
 <Project Sdk="Microsoft.NET.Sdk">
@@ -15,7 +16,7 @@ EdgeKit tamamen dinamik plugin mimarisiyle çalışır. Yeni bir modül (ör. `E
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
-    <AssemblyName>EdgeKit.Module.YeniModul</AssemblyName>
+    <AssemblyName>EdgeKit.Module.MyModule</AssemblyName>
     <Version>1.0.0</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
@@ -33,19 +34,20 @@ EdgeKit tamamen dinamik plugin mimarisiyle çalışır. Yeni bir modül (ör. `E
 </Project>
 ```
 
-> **Önemli:** `EdgeKit.Core` referansında `<Private>false</Private>` ve `<ExcludeAssets>runtime</ExcludeAssets>` bulunmalıdır; böylece host uygulama ile modül aynı `IEdgeModule` tipini paylaşır.
+> **Important:** Keep `<Private>false</Private>` and `<ExcludeAssets>runtime</ExcludeAssets>` on the `EdgeKit.Core` reference so the module shares the exact same `IEdgeModule` type identity as the host application.
 
 ---
 
-## 2. `IEdgeModule` ve `module.json` Ekle
+## 2. Implement `IEdgeModule` and Add `module.json`
 
-1. Projene `IEdgeModule` arayüzünü uygulayan bir sınıf ekle (`YeniModulModule : IEdgeModule`).
-   - `Id`: Benzersiz küçük harfli kimlik (ör. `"edge-clipboard"`)
-   - `DropletStyle`: Sağ kenar damlacık rengi ve ikonu
-   - `CreateView()`: Widget içinde gösterilecek `UserControl`
-   - `SetEnabled(bool)`: Arka plan servislerini başlat/durdur
-   - `CreateSettingsSection()`: İsteğe bağlı olarak Ayarlar ekranında görünecek modüle özel ayarlar
-2. Proje köküne `module.json` ekle:
+1. Create a public class implementing `EdgeKit.Core.IEdgeModule` (e.g., `MyModule : IEdgeModule`):
+   - `Id`: Unique lowercase identifier (e.g., `"edge-clipboard"`)
+   - `DropletStyle`: Fill color, icon color, and Segoe MDL2 Assets glyph for the right-edge liquid droplet dock
+   - `CreatePaletteDictionary(AppTheme)` & `GetBaseColor(AppTheme)`: Per-module Dark and Light color palettes
+   - `CreateView()`: Returns the WPF `UserControl` hosted inside `WidgetWindow`
+   - `SetEnabled(bool)`: Starts or stops any background timers/services when toggled in Settings
+   - `CreateSettingsSection()`: *(Optional)* Returns a custom WPF control rendered inside Settings
+2. Add a `module.json` manifest in your module's root directory:
 ```json
 {
   "id": "edge-clipboard",
@@ -54,16 +56,16 @@ EdgeKit tamamen dinamik plugin mimarisiyle çalışır. Yeni bir modül (ör. `E
   "entryAssembly": "EdgeKit.Module.Clipboard.dll"
 }
 ```
-3. Projeyi `EdgeKit.sln` içine ekle:
+3. Register the project in `EdgeKit.sln`:
 ```powershell
 dotnet sln EdgeKit.sln add src\Modules\EdgeClipboard\EdgeKit.Module.Clipboard.csproj
 ```
 
 ---
 
-## 3. `registry/modules.json` Kataloğuna Kaydet
+## 3. Register the Module in `registry/modules.json`
 
-`registry/modules.json` dosyasındaki `modules` dizisine yeni modülün girişini ekle:
+Add an entry for your module under the `modules` array in `registry/modules.json`:
 
 ```json
 {
@@ -82,7 +84,7 @@ dotnet sln EdgeKit.sln add src\Modules\EdgeClipboard\EdgeKit.Module.Clipboard.cs
 
 ---
 
-## 4. Tag At ve Yayınla
+## 4. Tag and Publish
 
 ```powershell
 git add .
@@ -92,8 +94,8 @@ git tag v2.1.0
 git push origin v2.1.0
 ```
 
-**Sonrasında ne olur?**
-- `.github/workflows/release.yml` otomatik olarak çalışır.
-- `scripts/build-release.ps1` `src/Modules/` altındaki **tüm** `.csproj` dosyalarını otomatik bulup derler ve `EdgeKit.Module.Clipboard.zip` olarak GitHub Release'e ekler.
-- **Mevcut kullanıcılar:** EdgeKit'i güncellemeden **Ayarlar > İndirilebilir Modüller** kısmından yeni modülü anında görüp **İndir** diyebilir.
-- **Yeni kullanıcılar:** Installer'ı açtıklarında yeni modülü otomatik olarak listede görür.
+**What happens automatically:**
+- `.github/workflows/release.yml` runs on Windows CI.
+- `scripts/build-release.ps1` automatically discovers every `.csproj` inside `src/Modules/`, builds it cleanly, strips shared host DLLs, and packages `EdgeKit.Module.Clipboard.zip` into the GitHub Release.
+- **Existing users** can immediately open **Settings → Available Modules** inside EdgeKit and download the new module in one click — without reinstalling EdgeKit.
+- **New users** will automatically see the new module listed in the **EdgeKit Setup** installer wizard.

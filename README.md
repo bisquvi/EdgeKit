@@ -1,53 +1,127 @@
+<div align="center">
+
 # EdgeKit
 
-**EdgeKit** is an ultra-lightweight, modular Windows desktop productivity suite built with .NET 8 WPF and SQLite.  
-Install only the modules you want via the interactive **EdgeKit Setup** wizard, and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
+**An ultra-lightweight, modular Windows desktop productivity suite built with .NET 8 WPF & SQLite.**
+
+Pick only the modules you need during installation — and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
+
+<p>
+  <a href="https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe"><strong>Download Standard Setup (~250 KB)</strong></a>
+  &nbsp;•&nbsp;
+  <a href="https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe"><strong>Download Standalone Setup (No .NET Needed)</strong></a>
+  &nbsp;•&nbsp;
+  <a href="CONTRIBUTING_MODULES.md"><strong>Build a Module</strong></a>
+</p>
+
+<br />
+
+<img src="docs/media/hero-showcase.png" alt="EdgeKit Suite — edgeNotes, edgePomodoro, and edgeMedia in Dark Mode" width="100%" />
+
+</div>
 
 ---
 
 ## Download & Install
 
-Choose the installer that matches your PC:
+Choose the installer that fits your machine:
 
-| Option | Download | Size | Requirement |
-| :--- | :--- | :--- | :--- |
-| **Standard Installer** *(Recommended if .NET 8 is installed)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~3 MB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
-| **Standalone Installer** *(No .NET required)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~65 MB | Windows 10 / 11 (x64) |
+| Edition | Download Link | Size | Requirement |
+| :--- | :--- | :---: | :--- |
+| **Standard Installer** *(Recommended)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~250 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
+| **Standalone Installer** *(All-in-One)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~70 MB | Windows 10 / 11 (x64) |
 
-1. Run the installer and check at least one module to install (e.g. `edgeNotes`, `edgePomodoro`, `edgeMedia`).
-2. EdgeKit installs into `%LocalAppData%\edgeKit\` and creates Start Menu / Desktop shortcuts.
-3. Anytime later, open **Settings** inside EdgeKit to enable/disable installed modules, uninstall them, or download new modules directly from the catalog.
+1. Launch **EdgeKit Setup** and select at least one module (`edgeNotes`, `edgePomodoro`, `edgeMedia`, etc.).
+2. EdgeKit installs cleanly to `%LocalAppData%\edgeKit\` with optional Desktop & Start Menu shortcuts.
+3. Open **Settings** anytime to toggle modules on/off, uninstall them, or download newly published modules from the catalog.
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="52%">
+        <img src="docs/media/installer-setup.png" alt="EdgeKit Interactive Setup Wizard" width="100%" /><br />
+        <sub><b>Interactive Setup Wizard</b> — Choose the modules you want (at least 1 required)</sub>
+      </td>
+      <td align="center" width="48%">
+        <img src="docs/media/settings-modules.png" alt="Settings — In-App Module Manager" width="100%" /><br />
+        <sub><b>In-App Module Manager</b> — Enable, disable, uninstall, or download modules live</sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ---
 
-## Official Modules
+## Live Demos & Official Modules
 
-| Module | Package | Description |
+### Right-Edge Stacked Liquid Droplet Dock & Module Switcher
+
+Drag the widget past the right edge of your screen to collapse it into color-coded liquid droplets. Hover to peek, scroll the mouse wheel to cycle modules, or click any droplet to restore.
+
+<div align="center">
+  <img src="docs/media/suite-dock-demo.gif" alt="EdgeKit Right-Edge Droplet Dock & Module Switching Demo" width="440" />
+</div>
+
+### Module Highlights
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/media/pomodoro-demo.gif" alt="edgePomodoro Focus Timer Demo" width="320" /><br />
+        <b>edgePomodoro</b><br />
+        <sub>Customizable work/break intervals, multi-set tracking, progress arc, pixel-art animations, and completion chimes.</sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/media/media-demo.gif" alt="edgeMedia Player Demo" width="320" /><br />
+        <b>edgeMedia</b><br />
+        <sub>Native Windows SMTC controls for Spotify, YouTube, and system audio with volume slider and spinning pixel vinyl.</sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
+| Module | Package | Highlights |
 | :--- | :--- | :--- |
-| **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, calendar reminders, midnight auto-reset, history & streak analytics, CSV/JSON export. |
-| **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Customizable work/break sets, pixel-art animations, progress arc, and completion chimes. |
-| **edgeMedia** | `EdgeKit.Module.Media` | Native Windows SMTC media controls for Spotify, YouTube, and system audio with volume slider and spinning vinyl. |
+| **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, midnight auto-reset, calendar reminders, drag-and-drop reorder, history & streak analytics, CSV/JSON export. |
+| **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Focus & break timer with customizable sets, circular progress ring, pixel animations, and optional chime notifications. |
+| **edgeMedia** | `EdgeKit.Module.Media` | Play/pause, skip, ±5s seek, master volume & mute control, and animated vinyl disc synced to active Windows media sessions. |
 
 ---
 
-## Core Suite Features
+## Per-Module & Unified Light / Dark Themes
 
-- **Desktop Widget:** Frameless, translucent widget that stays on your desktop, hides from the Taskbar & `Alt+Tab`, and survives `Win+D`.
-- **Right-Edge Stacked Liquid Droplet Dock:** Drag the widget past the right screen edge to collapse it into stacked color-coded droplets. Hover to peek, scroll to cycle modules, or click a droplet to restore.
-- **Per-Module or Unified Palettes:** Each module brings its own Dark & Light palette, or unify the entire suite under your favorite module's theme.
-- **Near-Zero Idle Footprint:** Software rendering, aggressive idle memory compaction, native Win32 tray integration, and zero background work for disabled modules.
-- **Bilingual (TR / EN):** Switch live between Turkish and English in both the app and installer.
+Every module ships with its own handcrafted **Dark** and **Light** color palette — or you can unify the entire suite under a single palette in Settings, paired with Acrylic, Soft Blur (Mica), or solid backdrops.
+
+<div align="center">
+  <img src="docs/media/themes-light.png" alt="EdgeKit Light Theme Palettes" width="100%" />
+</div>
 
 ---
 
-## Repository Architecture
+## Quick Gestures
+
+| Action | Control |
+| :--- | :--- |
+| Lock or unlock position & size | Single-click **Lock** button |
+| Toggle Always on Top | Double-click **Lock** button |
+| Collapse to right-edge droplet dock | Drag widget off the right screen edge |
+| Cycle active modules | Mouse wheel on header, switcher bar, or edge dock |
+| Show or hide widget | Double-click system tray icon |
+| Inline edit task *(edgeNotes)* | Double-click task text |
+| Reorder tasks *(edgeNotes)* | Drag and drop task rows |
+| Focus new task input *(edgeNotes)* | `Ctrl + N` |
+
+---
+
+## Modular Architecture
 
 ```text
 EdgeKit/
 ├── src/
 │   ├── EdgeKit.Core/            # Shared plugin contracts (IEdgeModule, IEdgeKitHost, Loc, ModulePackageManager)
-│   ├── EdgeKit.App/             # Base host app (WidgetWindow, EdgeDockWindow, PluginManager, Settings & Module Store)
-│   ├── EdgeKit.Installer/       # Interactive WPF installer wizard (Standard & Standalone flavors)
+│   ├── EdgeKit.App/             # Host app (WidgetWindow, EdgeDockWindow, PluginManager, Settings & Module Store)
+│   ├── EdgeKit.Installer/       # Interactive WPF setup wizard (Standard & Standalone flavors)
 │   └── Modules/
 │       ├── EdgeNotes/           # EdgeKit.Module.Notes.dll + themes + module.json
 │       ├── EdgePomodoro/        # EdgeKit.Module.Pomodoro.dll + sprites + themes + module.json
@@ -55,40 +129,27 @@ EdgeKit/
 ├── registry/
 │   └── modules.json             # Official module catalog read by Installer & Settings
 ├── scripts/
-│   └── build-release.ps1        # Local release builder (mirrors GitHub Actions)
+│   └── build-release.ps1        # Local release packager (mirrors GitHub Actions)
 ├── .github/workflows/
 │   └── release.yml              # Automated CI/CD: builds & publishes all assets on git tag v*
 └── EdgeKit.sln
 ```
 
-Want to add a new module? See [CONTRIBUTING_MODULES.md](CONTRIBUTING_MODULES.md) for the 4-step workflow.
+Want to create and publish a new module? Read [CONTRIBUTING_MODULES.md](CONTRIBUTING_MODULES.md).
 
 ---
 
 ## Building from Source
 
-### Requirements
-- Windows 10 or Windows 11
-- [.NET 8 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) (or newer)
-
-### Build Solution
 ```powershell
+# Build entire solution
 dotnet build EdgeKit.sln -c Release
-```
 
-### Package Full Local Release
-```powershell
+# Package full local release (Installers + App ZIPs + Module ZIPs + SHA256SUMS)
 .\scripts\build-release.ps1
 ```
 
-## Data Storage
+## Privacy & Data Storage
 
-All settings, tasks, history, and downloaded modules live locally under:
-```text
-%LocalAppData%\edgeKit\
-├── app\          # EdgeKit host executable
-├── modules\      # Dynamically loaded module plugins
-└── edgekit.db    # Local SQLite database (auto-migrates legacy edgeNotes DB)
-```
-
-EdgeKit has no accounts and no telemetry. Network requests are made **only** when the installer or Settings fetches `registry/modules.json` or downloads a module package you explicitly selected.
+All tasks, history, settings, and installed plugins stay strictly on your machine under `%LocalAppData%\edgeKit\`.  
+EdgeKit has **no accounts, no tracking, and no telemetry** — network requests happen only when you fetch the module catalog or download a module you explicitly selected.
