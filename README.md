@@ -4,7 +4,7 @@
 
 **An ultra-lightweight, modular Windows desktop productivity suite built with .NET 8 WPF & SQLite.**
 
-Pick only the modules you need during installation — and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
+Pick only the modules you need during installation - and dynamically download, enable, disable, or uninstall modules anytime directly from **Settings**.
 
 <p>
   <a href="https://github.com/bisquvi/EdgeNotes/releases/latest/download/EdgeKit-Setup-win-x64.exe"><strong>Download Standard Setup (~250 KB)</strong></a>
@@ -16,7 +16,7 @@ Pick only the modules you need during installation — and dynamically download,
 
 <br />
 
-<img src="docs/media/hero-showcase.png" alt="EdgeKit Suite — edgeNotes, edgePomodoro, and edgeMedia in Light Mode" width="100%" />
+<img src="docs/media/hero-showcase.png" alt="EdgeKit Suite - edgeNotes, edgePomodoro, and edgeMedia in Light Mode" width="100%" />
 
 </div>
 
@@ -40,11 +40,11 @@ Choose the installer that fits your machine:
     <tr>
       <td align="center" width="52%">
         <img src="docs/media/installer-setup.png" alt="EdgeKit Interactive Setup Wizard" width="100%" /><br />
-        <sub><b>Interactive Setup Wizard</b> — Choose the modules you want (at least 1 required)</sub>
+        <sub><b>Interactive Setup Wizard</b> - Choose the modules you want (at least 1 required)</sub>
       </td>
       <td align="center" width="48%">
-        <img src="docs/media/settings-modules.png" alt="Settings — In-App Module Manager" width="100%" /><br />
-        <sub><b>In-App Module Manager</b> — Enable, disable, uninstall, or download modules live</sub>
+        <img src="docs/media/settings-modules.png" alt="Settings - In-App Module Manager" width="100%" /><br />
+        <sub><b>In-App Module Manager</b> - Enable, disable, uninstall, or download modules live</sub>
       </td>
     </tr>
   </table>
@@ -91,7 +91,7 @@ Drag the widget past the right edge of your screen to collapse it into color-cod
 
 ## Dark Mode & Per-Module Palettes
 
-Every module ships with its own handcrafted **Light** and **Dark** color palette — or you can unify the entire suite under a single palette in Settings, paired with Acrylic, Soft Blur (Mica), or solid backdrops.
+Every module ships with its own handcrafted **Light** and **Dark** color palette - or you can unify the entire suite under a single palette in Settings, paired with Acrylic, Soft Blur (Mica), or solid backdrops.
 
 <div align="center">
   <img src="docs/media/themes-dark.png" alt="EdgeKit Dark Mode Palettes" width="100%" />
@@ -152,4 +152,4 @@ dotnet build EdgeKit.sln -c Release
 ## Privacy & Data Storage
 
 All tasks, history, settings, and installed plugins stay strictly on your machine under `%LocalAppData%\edgeKit\`.  
-EdgeKit has **no accounts, no tracking, and no telemetry** — network requests happen only when you fetch the module catalog or download a module you explicitly selected.
+EdgeKit has **no accounts, no tracking, and no telemetry** - network requests happen only when you fetch the module catalog or download a module you explicitly selected.

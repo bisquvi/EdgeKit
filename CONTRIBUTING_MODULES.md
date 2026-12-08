@@ -97,5 +97,5 @@ git push origin v2.1.0
 **What happens automatically:**
 - `.github/workflows/release.yml` runs on Windows CI.
 - `scripts/build-release.ps1` automatically discovers every `.csproj` inside `src/Modules/`, builds it cleanly, strips shared host DLLs, and packages `EdgeKit.Module.Clipboard.zip` into the GitHub Release.
-- **Existing users** can immediately open **Settings → Available Modules** inside EdgeKit and download the new module in one click — without reinstalling EdgeKit.
+- **Existing users** can immediately open **Settings → Available Modules** inside EdgeKit and download the new module in one click - without reinstalling EdgeKit.
 - **New users** will automatically see the new module listed in the **EdgeKit Setup** installer wizard.
