@@ -36,7 +36,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         InstallPathText.Text = EdgeKitPaths.DataDirectory;
-        FlavorBadgeText.Text = IsStandaloneInstaller ? "v2.0 • Standalone" : "v2.0 • .NET 8";
+        FlavorText.Text = IsStandaloneInstaller ? "v2.0 (Standalone)" : "v2.0 (.NET 8)";
         Loaded += OnLoaded;
     }
 
@@ -48,9 +48,9 @@ public partial class MainWindow : Window
         ModulesListPanel.Children.Clear();
         ModulesListPanel.Children.Add(new TextBlock
         {
-            Text = IsEn ? "Loading module catalog..." : "Modül kataloğu yükleniyor...",
-            Foreground = (Brush)FindResource("TextSecondary"),
-            FontSize = 12.5
+            Text = IsEn ? "Loading module list..." : "Modül listesi yükleniyor...",
+            Foreground = (Brush)FindResource("TextMuted"),
+            FontSize = 12
         });
 
         try
@@ -62,7 +62,7 @@ public partial class MainWindow : Window
             _catalog = ModulePackageManager.CreateFallbackCatalog();
         }
 
-        BuildModuleCards();
+        BuildModuleRows();
         UpdateSelectionState();
     }
 
@@ -71,15 +71,16 @@ public partial class MainWindow : Window
     private void ApplyLocalizedLabels()
     {
         Title = IsEn ? "EdgeKit Setup" : "EdgeKit Kurulum";
+        TitleHeaderText.Text = IsEn ? "EdgeKit Setup" : "EdgeKit Kurulum";
         LangToggleButton.Content = IsEn ? "TR" : "EN";
         SubtitleText.Text = IsEn
-            ? "Choose the modules you want to install. You can always add or remove modules later from Settings."
-            : "Kurmak istediğiniz modülleri seçin. Daha sonra Ayarlar'dan ekleyip kaldırabilirsiniz.";
+            ? "Select the modules to install. You can add or remove modules later in Settings."
+            : "Kurmak istediğiniz modülleri seçin. Modüller daha sonra Ayarlar'dan yönetilebilir.";
         ModulesSectionLabel.Text = IsEn
-            ? "Available Modules (at least 1 required)"
-            : "Modüller (en az 1 modül seçilmelidir)";
+            ? "Modules (select at least 1):"
+            : "Modüller (en az 1 seçili olmalı):";
         NoSelectionWarningText.Text = IsEn
-            ? "Please select at least 1 module to continue."
+            ? "Select at least 1 module to continue."
             : "Devam etmek için en az 1 modül seçmelisiniz.";
         DesktopShortcutCheckBox.Content = IsEn ? "Create Desktop shortcut" : "Masaüstü kısayolu oluştur";
         StartWithWindowsCheckBox.Content = IsEn ? "Start with Windows" : "Windows ile otomatik başlat";
@@ -95,7 +96,7 @@ public partial class MainWindow : Window
         UpdateSelectionState();
     }
 
-    private void BuildModuleCards()
+    private void BuildModuleRows()
     {
         ModulesListPanel.Children.Clear();
         _rows.Clear();
@@ -106,76 +107,38 @@ public partial class MainWindow : Window
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         var hasExistingInstall = alreadyInstalled.Count > 0;
-        var converter = new BrushConverter();
+        var textMain = (Brush)FindResource("TextMain");
+        var textMuted = (Brush)FindResource("TextMuted");
+        var lineBrush = (Brush)FindResource("LineBrush");
 
-        foreach (var entry in _catalog.Modules)
+        for (var i = 0; i < _catalog.Modules.Count; i++)
         {
+            var entry = _catalog.Modules[i];
             var isChecked = hasExistingInstall
                 ? alreadyInstalled.Contains(entry.Id)
                 : entry.Recommended;
 
-            var card = new Border
-            {
-                Background = (Brush)FindResource("BgBrush"),
-                BorderBrush = (Brush)FindResource("BorderBrush"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(12, 10, 12, 10),
-                Margin = new Thickness(0, 0, 0, 8)
-            };
+            var rowPanel = new StackPanel { Margin = new Thickness(0, 4, 0, 6) };
 
-            var grid = new Grid();
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-
+            var headerStack = new StackPanel { Orientation = Orientation.Horizontal };
             var cb = new CheckBox
             {
                 IsChecked = isChecked,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 12, 0)
+                Content = entry.Name,
+                FontSize = 12.5,
+                FontWeight = FontWeights.SemiBold,
+                Foreground = textMain
             };
             cb.Checked += (_, _) => UpdateSelectionState();
             cb.Unchecked += (_, _) => UpdateSelectionState();
-            Grid.SetColumn(cb, 0);
-            grid.Children.Add(cb);
+            headerStack.Children.Add(cb);
 
-            var info = new StackPanel();
-            var header = new StackPanel { Orientation = Orientation.Horizontal };
-
-            Brush accentBrush;
-            try
-            {
-                accentBrush = (Brush)(converter.ConvertFromString(entry.AccentHex) ?? FindResource("AccentBrush"));
-            }
-            catch
-            {
-                accentBrush = (Brush)FindResource("AccentBrush");
-            }
-
-            header.Children.Add(new TextBlock
-            {
-                Text = entry.IconGlyph,
-                FontFamily = new FontFamily("Segoe MDL2 Assets"),
-                FontSize = 14,
-                Foreground = accentBrush,
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(0, 0, 7, 0)
-            });
-
-            header.Children.Add(new TextBlock
-            {
-                Text = entry.Name,
-                FontSize = 13.5,
-                FontWeight = FontWeights.SemiBold,
-                Foreground = (Brush)FindResource("TextPrimary"),
-                VerticalAlignment = VerticalAlignment.Center
-            });
-
-            header.Children.Add(new TextBlock
+            headerStack.Children.Add(new TextBlock
             {
                 Text = $"  v{entry.Version}",
                 FontSize = 11,
-                Foreground = (Brush)FindResource("TextSecondary"),
+                Foreground = textMuted,
                 VerticalAlignment = VerticalAlignment.Center
             });
 
@@ -183,24 +146,26 @@ public partial class MainWindow : Window
             {
                 Text = entry.GetDescription(_language),
                 FontSize = 11.5,
-                Foreground = (Brush)FindResource("TextSecondary"),
+                Foreground = textMuted,
                 TextWrapping = TextWrapping.Wrap,
-                Margin = new Thickness(0, 3, 0, 0)
+                Margin = new Thickness(20, 2, 0, 0)
             };
 
-            info.Children.Add(header);
-            info.Children.Add(desc);
-            Grid.SetColumn(info, 1);
-            grid.Children.Add(info);
+            rowPanel.Children.Add(headerStack);
+            rowPanel.Children.Add(desc);
+            ModulesListPanel.Children.Add(rowPanel);
 
-            card.Child = grid;
-            card.MouseLeftButtonUp += (_, _) =>
+            if (i < _catalog.Modules.Count - 1)
             {
-                if (_isInstalling || _isCompleted) return;
-                cb.IsChecked = !(cb.IsChecked == true);
-            };
+                ModulesListPanel.Children.Add(new Border
+                {
+                    Height = 1,
+                    Background = lineBrush,
+                    Opacity = 0.55,
+                    Margin = new Thickness(0, 2, 0, 4)
+                });
+            }
 
-            ModulesListPanel.Children.Add(card);
             _rows.Add(new SelectableModuleRow
             {
                 Entry = entry,
@@ -215,7 +180,7 @@ public partial class MainWindow : Window
         var selectedCount = _rows.Count(r => r.CheckBox.IsChecked == true);
         SelectedCountText.Text = IsEn ? $"{selectedCount} selected" : $"{selectedCount} seçili";
 
-        NoSelectionBanner.Visibility = selectedCount == 0 && _rows.Count > 0
+        NoSelectionWarningText.Visibility = selectedCount == 0 && _rows.Count > 0
             ? Visibility.Visible
             : Visibility.Collapsed;
 
@@ -253,13 +218,11 @@ public partial class MainWindow : Window
 
         try
         {
-            // Stop any running EdgeKit instance so app files can be overwritten cleanly
             StopRunningEdgeKit();
 
-            var totalSteps = 1 + selectedModules.Count; // 1 base app + N modules
+            var totalSteps = 1 + selectedModules.Count;
             var stepIndex = 0;
 
-            // Step 1: Download & extract EdgeKit.App
             var appUrl = IsStandaloneInstaller
                 ? _catalog.AppPackages.StandaloneUrl
                 : _catalog.AppPackages.FrameworkDependentUrl;
@@ -268,8 +231,8 @@ public partial class MainWindow : Window
                 : _catalog.AppPackages.FrameworkDependentSha256;
 
             ProgressStatusText.Text = IsEn
-                ? "Downloading EdgeKit core application..."
-                : "EdgeKit ana uygulaması indiriliyor...";
+                ? "Downloading EdgeKit..."
+                : "EdgeKit indiriliyor...";
 
             var appProgress = new Progress<double>(p =>
             {
@@ -283,7 +246,6 @@ public partial class MainWindow : Window
                 appProgress);
             stepIndex++;
 
-            // Step 2: Download & extract each selected module
             foreach (var mod in selectedModules)
             {
                 ProgressStatusText.Text = IsEn
@@ -299,7 +261,6 @@ public partial class MainWindow : Window
                 stepIndex++;
             }
 
-            // Step 3: Shortcuts & startup registration
             ProgressStatusText.Text = IsEn ? "Creating shortcuts..." : "Kısayollar oluşturuluyor...";
             CreateShortcuts(createDesktop: DesktopShortcutCheckBox.IsChecked == true);
             if (StartWithWindowsCheckBox.IsChecked == true)
@@ -309,9 +270,9 @@ public partial class MainWindow : Window
 
             InstallProgressBar.Value = 100;
             ProgressStatusText.Text = IsEn
-                ? "Installation complete! EdgeKit is ready."
-                : "Kurulum tamamlandı! EdgeKit kullanıma hazır.";
-            ProgressStatusText.Foreground = (Brush)FindResource("SuccessBrush");
+                ? "Installation complete."
+                : "Kurulum tamamlandı.";
+            ProgressStatusText.Foreground = (Brush)FindResource("SuccessText");
 
             _isCompleted = true;
             InstallButton.Visibility = Visibility.Collapsed;
@@ -347,14 +308,8 @@ public partial class MainWindow : Window
                     proc.Kill(entireProcessTree: true);
                 }
             }
-            catch
-            {
-                // Ignore
-            }
-            finally
-            {
-                proc.Dispose();
-            }
+            catch { }
+            finally { proc.Dispose(); }
         }
     }
 
@@ -363,8 +318,7 @@ public partial class MainWindow : Window
         var exePath = EdgeKitPaths.AppExecutablePath;
         if (!File.Exists(exePath)) return;
 
-        var startMenuDir = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.Programs));
+        var startMenuDir = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
         CreateLnk(Path.Combine(startMenuDir, "EdgeKit.lnk"), exePath);
 
         if (createDesktop)
@@ -389,10 +343,7 @@ public partial class MainWindow : Window
             shortcut.Description = "EdgeKit Desktop Productivity Suite";
             shortcut.Save();
         }
-        catch
-        {
-            // Non-fatal shortcut error
-        }
+        catch { }
     }
 
     private static void RegisterStartup(string exePath)
@@ -402,10 +353,7 @@ public partial class MainWindow : Window
             using var key = Registry.CurrentUser.OpenSubKey(StartupRegistryPath, writable: true);
             key?.SetValue(StartupValueName, $"\"{exePath}\"");
         }
-        catch
-        {
-            // Ignore startup registration error
-        }
+        catch { }
     }
 
     private void Launch_Click(object sender, RoutedEventArgs e)
@@ -422,10 +370,7 @@ public partial class MainWindow : Window
                 });
             }
         }
-        catch
-        {
-            // Ignore launch error
-        }
+        catch { }
 
         Close();
     }

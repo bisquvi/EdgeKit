@@ -3,23 +3,23 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <SolidColorBrush x:Key="BgBrush" Color="#101935" />
-        <SolidColorBrush x:Key="CardBrush" Color="#182447" />
-        <SolidColorBrush x:Key="BorderBrush" Color="#2A3A66" />
-        <SolidColorBrush x:Key="TextPrimary" Color="#FFF9D8" />
-        <SolidColorBrush x:Key="TextSecondary" Color="#A7B5D9" />
-        <SolidColorBrush x:Key="AccentBrush" Color="#FF9D50" />
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFB070" />
-        <SolidColorBrush x:Key="AccentTextBrush" Color="#101935" />
-        <SolidColorBrush x:Key="SuccessBrush" Color="#6CE5B1" />
-        <SolidColorBrush x:Key="WarningBrush" Color="#FFD166" />
+        <SolidColorBrush x:Key="WinBg" Color="#F3F3F3" />
+        <SolidColorBrush x:Key="PanelBg" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="LineBrush" Color="#D4D4D4" />
+        <SolidColorBrush x:Key="TextMain" Color="#1A1A1A" />
+        <SolidColorBrush x:Key="TextMuted" Color="#5F5F5F" />
+        <SolidColorBrush x:Key="ErrorText" Color="#B42318" />
+        <SolidColorBrush x:Key="SuccessText" Color="#166534" />
+        <SolidColorBrush x:Key="PrimaryBtnBg" Color="#1F1F1F" />
+        <SolidColorBrush x:Key="PrimaryBtnHover" Color="#333333" />
 
-        <Style x:Key="PrimaryButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource AccentTextBrush}" />
+        <Style x:Key="ClassicPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource PrimaryBtnBg}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontSize" Value="12.5" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="FontSize" Value="13" />
-            <Setter Property="Padding" Value="18,9" />
+            <Setter Property="Padding" Value="18,6" />
+            <Setter Property="MinWidth" Value="92" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Template">
@@ -27,13 +27,13 @@
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
                                 Background="{TemplateBinding Background}"
-                                CornerRadius="8"
+                                CornerRadius="3"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource AccentHoverBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource PrimaryBtnHover}" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
@@ -44,13 +44,14 @@
             </Setter>
         </Style>
 
-        <Style x:Key="GhostButton" TargetType="Button">
-            <Setter Property="Background" Value="{StaticResource CardBrush}" />
-            <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
-            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+        <Style x:Key="ClassicSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{StaticResource TextMain}" />
+            <Setter Property="BorderBrush" Value="#BFBFBF" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Padding" Value="14,5" />
+            <Setter Property="MinWidth" Value="76" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Template">
                 <Setter.Value>
@@ -59,13 +60,13 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="7"
+                                CornerRadius="3"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AccentBrush}" />
+                                <Setter TargetName="Bd" Property="Background" Value="#EAEAEA" />
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45" />

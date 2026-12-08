@@ -16,7 +16,7 @@ Pick only the modules you need during installation — and dynamically download,
 
 <br />
 
-<img src="docs/media/hero-showcase.png" alt="EdgeKit Suite — edgeNotes, edgePomodoro, and edgeMedia in Dark Mode" width="100%" />
+<img src="docs/media/hero-showcase.png" alt="EdgeKit Suite — edgeNotes, edgePomodoro, and edgeMedia in Light Mode" width="100%" />
 
 </div>
 
@@ -89,12 +89,12 @@ Drag the widget past the right edge of your screen to collapse it into color-cod
 
 ---
 
-## Per-Module & Unified Light / Dark Themes
+## Dark Mode & Per-Module Palettes
 
-Every module ships with its own handcrafted **Dark** and **Light** color palette — or you can unify the entire suite under a single palette in Settings, paired with Acrylic, Soft Blur (Mica), or solid backdrops.
+Every module ships with its own handcrafted **Light** and **Dark** color palette — or you can unify the entire suite under a single palette in Settings, paired with Acrylic, Soft Blur (Mica), or solid backdrops.
 
 <div align="center">
-  <img src="docs/media/themes-light.png" alt="EdgeKit Light Theme Palettes" width="100%" />
+  <img src="docs/media/themes-dark.png" alt="EdgeKit Dark Mode Palettes" width="100%" />
 </div>
 
 ---

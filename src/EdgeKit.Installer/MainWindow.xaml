@@ -3,15 +3,15 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="EdgeKit Setup"
         Icon="pack://application:,,,/Assets/app.ico"
-        Width="540"
-        Height="620"
+        Width="470"
+        Height="490"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource BgBrush}"
-        Foreground="{StaticResource TextPrimary}"
+        Background="{StaticResource WinBg}"
+        Foreground="{StaticResource TextMain}"
         FontFamily="Segoe UI">
 
-    <Grid Margin="24">
+    <Grid Margin="18,16,18,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -19,158 +19,140 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0" Margin="0,0,0,16">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-
-            <StackPanel Grid.Column="0">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="EdgeKit"
-                               FontSize="24"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource AccentBrush}" />
-                    <Border Background="{StaticResource CardBrush}"
-                            BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1"
-                            CornerRadius="5"
-                            Padding="7,2"
-                            Margin="10,0,0,0"
-                            VerticalAlignment="Center">
-                        <TextBlock x:Name="FlavorBadgeText"
-                                   Text="v2.0"
-                                   FontSize="11"
-                                   Foreground="{StaticResource TextSecondary}" />
-                    </Border>
+        <!-- Plain Classic Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="TitleHeaderText"
+                               Text="EdgeKit Setup"
+                               FontSize="17"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource TextMain}" />
+                    <TextBlock x:Name="FlavorText"
+                               Text="v2.0"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMuted}"
+                               VerticalAlignment="Bottom"
+                               Margin="8,0,0,2" />
                 </StackPanel>
-                <TextBlock x:Name="SubtitleText"
-                           Text="Kurmak istediğiniz modülleri seçin. Daha sonra Ayarlar'dan ekleyip kaldırabilirsiniz."
-                           FontSize="12.5"
-                           Foreground="{StaticResource TextSecondary}"
-                           TextWrapping="Wrap"
-                           Margin="0,4,0,0" />
-            </StackPanel>
 
-            <Button Grid.Column="1"
-                    x:Name="LangToggleButton"
-                    Content="EN"
-                    Style="{StaticResource GhostButton}"
-                    VerticalAlignment="Top"
-                    Click="LangToggle_Click" />
+                <Button x:Name="LangToggleButton"
+                        Content="EN"
+                        Style="{StaticResource ClassicSecondaryButton}"
+                        MinWidth="40"
+                        Padding="8,2"
+                        FontSize="11"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Click="LangToggle_Click" />
+            </Grid>
+
+            <TextBlock x:Name="SubtitleText"
+                       Text="Kurmak istediğiniz modülleri seçin. Modüller daha sonra Ayarlar'dan yönetilebilir."
+                       FontSize="12"
+                       Foreground="{StaticResource TextMuted}"
+                       TextWrapping="Wrap"
+                       Margin="0,4,0,10" />
+
+            <Rectangle Height="1" Fill="{StaticResource LineBrush}" />
+        </StackPanel>
+
+        <!-- Plain White Checklist Box -->
+        <Grid Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,6">
+                <TextBlock x:Name="ModulesSectionLabel"
+                           Text="Modüller (en az 1 seçili olmalı):"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource TextMain}" />
+                <TextBlock x:Name="SelectedCountText"
+                           Text="0 seçili"
+                           FontSize="11.5"
+                           Foreground="{StaticResource TextMuted}"
+                           HorizontalAlignment="Right" />
+            </Grid>
+
+            <Border Grid.Row="1"
+                    Background="{StaticResource PanelBg}"
+                    BorderBrush="{StaticResource LineBrush}"
+                    BorderThickness="1">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="ModulesListPanel" Margin="10,8,10,8" />
+                </ScrollViewer>
+            </Border>
+
+            <TextBlock x:Name="NoSelectionWarningText"
+                       Grid.Row="2"
+                       Visibility="Collapsed"
+                       Text="Devam etmek için en az 1 modül seçmelisiniz."
+                       FontSize="11.5"
+                       Foreground="{StaticResource ErrorText}"
+                       Margin="0,5,0,0" />
         </Grid>
 
-        <!-- Modules List -->
-        <Border Grid.Row="1"
-                Background="{StaticResource CardBrush}"
-                BorderBrush="{StaticResource BorderBrush}"
-                BorderThickness="1"
-                CornerRadius="10"
-                Padding="14">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0,0,0,10">
-                    <TextBlock x:Name="ModulesSectionLabel"
-                               Text="Modüller (en az 1 modül seçilmelidir)"
-                               FontSize="12.5"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextSecondary}"
-                               VerticalAlignment="Center" />
-                    <TextBlock x:Name="SelectedCountText"
-                               Text="0 seçili"
-                               FontSize="12"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource AccentBrush}"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center" />
-                </Grid>
-
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="ModulesListPanel" />
-                </ScrollViewer>
-
-                <!-- Zero-module validation warning -->
-                <Border x:Name="NoSelectionBanner"
-                        Grid.Row="2"
-                        Visibility="Collapsed"
-                        Background="#33FFD166"
-                        BorderBrush="{StaticResource WarningBrush}"
-                        BorderThickness="1"
-                        CornerRadius="6"
-                        Padding="10,7"
-                        Margin="0,10,0,0">
-                    <TextBlock x:Name="NoSelectionWarningText"
-                               Text="Devam etmek için en az 1 modül seçmelisiniz."
-                               FontSize="12"
-                               Foreground="{StaticResource WarningBrush}"
-                               FontWeight="SemiBold" />
-                </Border>
-            </Grid>
-        </Border>
-
-        <!-- Options & Progress -->
-        <StackPanel Grid.Row="2" Margin="0,14,0,14">
+        <!-- Options / Progress -->
+        <StackPanel Grid.Row="2" Margin="0,12,0,12">
             <StackPanel x:Name="OptionsPanel">
                 <CheckBox x:Name="DesktopShortcutCheckBox"
                           Content="Masaüstü kısayolu oluştur"
-                          Foreground="{StaticResource TextPrimary}"
+                          Foreground="{StaticResource TextMain}"
+                          FontSize="12"
                           IsChecked="True"
-                          Margin="0,0,0,6" />
+                          Margin="0,0,0,5" />
                 <CheckBox x:Name="StartWithWindowsCheckBox"
                           Content="Windows ile otomatik başlat"
-                          Foreground="{StaticResource TextPrimary}"
+                          Foreground="{StaticResource TextMain}"
+                          FontSize="12"
                           IsChecked="False" />
             </StackPanel>
 
-            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,4,0,0">
+            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="0,2,0,0">
                 <TextBlock x:Name="ProgressStatusText"
                            Text="Hazırlanıyor..."
-                           FontSize="12.5"
-                           Foreground="{StaticResource TextPrimary}"
+                           FontSize="12"
+                           Foreground="{StaticResource TextMain}"
                            Margin="0,0,0,6" />
                 <ProgressBar x:Name="InstallProgressBar"
-                             Height="8"
+                             Height="14"
                              Minimum="0"
-                             Maximum="100"
-                             Foreground="{StaticResource AccentBrush}"
-                             Background="{StaticResource CardBrush}"
-                             BorderThickness="0" />
+                             Maximum="100" />
             </StackPanel>
         </StackPanel>
 
-        <!-- Footer Buttons -->
-        <Grid Grid.Row="3">
-            <TextBlock x:Name="InstallPathText"
-                       FontSize="11"
-                       Foreground="{StaticResource TextSecondary}"
-                       VerticalAlignment="Center"
-                       TextTrimming="CharacterEllipsis"
-                       Margin="0,0,12,0" />
+        <!-- Footer -->
+        <StackPanel Grid.Row="3">
+            <Rectangle Height="1" Fill="{StaticResource LineBrush}" Margin="0,0,0,10" />
+            <Grid>
+                <TextBlock x:Name="InstallPathText"
+                           FontSize="11"
+                           Foreground="{StaticResource TextMuted}"
+                           VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,0,12,0" />
 
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                <Button x:Name="CancelButton"
-                        Content="Kapat"
-                        Style="{StaticResource GhostButton}"
-                        Margin="0,0,10,0"
-                        Click="Cancel_Click" />
-                <Button x:Name="InstallButton"
-                        Content="Kur"
-                        Style="{StaticResource PrimaryButton}"
-                        MinWidth="120"
-                        Click="Install_Click" />
-                <Button x:Name="LaunchButton"
-                        Content="EdgeKit'i Başlat"
-                        Style="{StaticResource PrimaryButton}"
-                        Visibility="Collapsed"
-                        MinWidth="140"
-                        Click="Launch_Click" />
-            </StackPanel>
-        </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton"
+                            Content="Kapat"
+                            Style="{StaticResource ClassicSecondaryButton}"
+                            Margin="0,0,8,0"
+                            Click="Cancel_Click" />
+                    <Button x:Name="InstallButton"
+                            Content="Kur"
+                            Style="{StaticResource ClassicPrimaryButton}"
+                            Click="Install_Click" />
+                    <Button x:Name="LaunchButton"
+                            Content="EdgeKit'i Başlat"
+                            Style="{StaticResource ClassicPrimaryButton}"
+                            Visibility="Collapsed"
+                            Click="Launch_Click" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
     </Grid>
 </Window>
