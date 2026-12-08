@@ -31,7 +31,7 @@ Choose the installer that fits your machine:
 | **Standard Installer** *(Recommended)* | [EdgeKit-Setup-win-x64.exe](https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64.exe) | ~250 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) |
 | **Standalone Installer** *(All-in-One)* | [EdgeKit-Setup-win-x64-standalone.exe](https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-Setup-win-x64-standalone.exe) | ~70 MB | Windows 10 / 11 (x64) |
 
-1. Launch **EdgeKit Setup** and select at least one module (`edgeNotes`, `edgePomodoro`, `edgeMedia`, etc.).
+1. Launch **EdgeKit Setup** and select at least one module (`edgeNotes`, `edgePomodoro`, `edgeMedia`, `edgeCalculation`, etc.).
 2. EdgeKit installs cleanly to `%LocalAppData%\edgeKit\` with optional Desktop & Start Menu shortcuts.
 3. Open **Settings** anytime to toggle modules on/off, uninstall them, or download newly published modules from the catalog.
 
@@ -79,6 +79,14 @@ Drag the widget past the right edge of your screen to collapse it into color-cod
       </td>
     </tr>
   </table>
+</div>
+
+### edgeCalculation - Calculator & Unit Converter
+
+Switch between **Standard** and **Scientific** calculator modes (`sin`, `cos`, `tan`, `log`, `ln`, `√`, powers, factorials, `DEG/RAD`, full keyboard input) or jump to the **Unit Converter** tab for live/offline currency exchange rates and instant conversions across weight (`kg`/`lb`), length (`cm`/`in`, `km`/`mi`), temperature, volume, area, speed, and data units - dressed in a soft pastel red palette.
+
+<div align="center">
+  <img src="docs/media/calculation-showcase.png" alt="edgeCalculation - Scientific Calculator and Unit Converter in Light Mode" width="660" />
 </div>
 
 | Module | Package | Highlights |
