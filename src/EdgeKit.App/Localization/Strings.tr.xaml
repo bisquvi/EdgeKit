@@ -213,4 +213,17 @@
     <sys:String x:Key="Str_ModulesDownloadError">Modül indirilemedi: {0}</sys:String>
     <sys:String x:Key="Str_ModulesUninstallConfirm">{0} modülünü kaldırmak istiyor musunuz? Verileriniz korunacaktır.</sys:String>
 
+    <!-- edgeCalculation Module -->
+    <sys:String x:Key="Str_ModuleCalculationShort">Hesap</sys:String>
+    <sys:String x:Key="Str_PaletteCalculation">edgeCalculation (Pastel Kırmızı)</sys:String>
+    <sys:String x:Key="Str_CalcTabCalculator">Hesap Makinesi</sys:String>
+    <sys:String x:Key="Str_CalcTabConverter">Birim Çevirici</sys:String>
+    <sys:String x:Key="Str_CalcModeStandard">Normal</sys:String>
+    <sys:String x:Key="Str_CalcModeScientific">Bilimsel</sys:String>
+    <sys:String x:Key="Str_CalcCopy">Kopyala</sys:String>
+    <sys:String x:Key="Str_CalcRefreshRates">Kurları güncelle</sys:String>
+    <sys:String x:Key="Str_CalcSwapUnits">Birimleri değiştir</sys:String>
+    <sys:String x:Key="Str_CalcFrom">Kaynak</sys:String>
+    <sys:String x:Key="Str_CalcTo">Sonuç</sys:String>
+
 </ResourceDictionary>

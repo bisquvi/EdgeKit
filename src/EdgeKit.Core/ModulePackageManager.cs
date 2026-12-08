@@ -52,7 +52,7 @@ public static class ModulePackageManager
         return new ModuleCatalog
         {
             SchemaVersion = 1,
-            AppVersion = "2.0.0",
+            AppVersion = "2.1.0",
             AppPackages = new AppPackageDownloads
             {
                 FrameworkDependentUrl = $"{dlBase}/EdgeKit-App-win-x64.zip",
@@ -97,6 +97,19 @@ public static class ModulePackageManager
                     DescriptionEn = "Playback controls, volume slider, and spinning vinyl for Spotify, YouTube, and system media.",
                     PackageUrl = $"{dlBase}/EdgeKit.Module.Media.zip",
                     EntryAssembly = "EdgeKit.Module.Media.dll",
+                    Recommended = true
+                },
+                new ModuleCatalogEntry
+                {
+                    Id = "edge-calculation",
+                    Name = "edgeCalculation",
+                    Version = "2.1.0",
+                    IconGlyph = "\uE8EF",
+                    AccentHex = "#F28B82",
+                    DescriptionTr = "Normal/bilimsel hesap makinesi ve para birimi, ağırlık, uzunluk, sıcaklık, hacim, alan, hız ve veri birim çevirici.",
+                    DescriptionEn = "Standard & scientific calculator plus currency, weight, length, temperature, volume, area, speed, and data unit converter.",
+                    PackageUrl = $"{dlBase}/EdgeKit.Module.Calculation.zip",
+                    EntryAssembly = "EdgeKit.Module.Calculation.dll",
                     Recommended = true
                 }
             ]

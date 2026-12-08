@@ -1,0 +1,382 @@
+<UserControl x:Class="EdgeKit.Module.Calculation.Views.CalculationModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI">
+
+    <UserControl.Resources>
+        <Style x:Key="CalcKeyStyle" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBgBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.82" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CalcOpKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
+            <Setter Property="Background" Value="{DynamicResource HoverBgBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}" />
+        </Style>
+
+        <Style x:Key="CalcAccentKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CalcSciKeyStyle" TargetType="Button" BasedOn="{StaticResource CalcKeyStyle}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+            <Setter Property="Margin" Value="1.5" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Inner Tab Switcher: Calculator | Unit Converter -->
+        <Border Grid.Row="0"
+                Background="{DynamicResource CardBgBrush}"
+                CornerRadius="7"
+                Padding="2.5"
+                Margin="0,0,0,8">
+            <UniformGrid Rows="1" Columns="2">
+                <Border x:Name="CalcTabBorder"
+                        CornerRadius="5"
+                        Padding="6,4.5"
+                        Cursor="Hand"
+                        Tag="tab-calc"
+                        MouseLeftButtonUp="CalcTab_Click">
+                    <TextBlock x:Name="CalcTabLabel"
+                               Text="Hesap Makinesi"
+                               FontSize="11.5"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center" />
+                </Border>
+                <Border x:Name="ConverterTabBorder"
+                        CornerRadius="5"
+                        Padding="6,4.5"
+                        Cursor="Hand"
+                        Tag="tab-conv"
+                        MouseLeftButtonUp="ConverterTab_Click">
+                    <TextBlock x:Name="ConverterTabLabel"
+                               Text="Birim Çevirici"
+                               FontSize="11.5"
+                               FontWeight="Medium"
+                               HorizontalAlignment="Center" />
+                </Border>
+            </UniformGrid>
+        </Border>
+
+        <!-- TAB 1: CALCULATOR (Normal <-> Scientific) -->
+        <Grid x:Name="CalculatorPanel" Grid.Row="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Mode Toggle Bar: Normal / Scientific + DEG/RAD + Copy -->
+            <Grid Grid.Row="0" Margin="0,0,0,6">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <Button x:Name="ModeToggleButton"
+                            Content="Bilimsel"
+                            Style="{StaticResource CalcSciKeyStyle}"
+                            Padding="8,3"
+                            Margin="0,0,4,0"
+                            Click="ModeToggle_Click" />
+                    <Button x:Name="AngleModeButton"
+                            Content="DEG"
+                            Style="{StaticResource CalcSciKeyStyle}"
+                            Padding="7,3"
+                            Margin="0"
+                            Visibility="Collapsed"
+                            Click="AngleMode_Click" />
+                </StackPanel>
+
+                <Button x:Name="CopyCalcButton"
+                        Content="&#xE8C8;"
+                        FontFamily="Segoe MDL2 Assets"
+                        FontSize="11.5"
+                        Style="{StaticResource CalcSciKeyStyle}"
+                        Padding="7,3"
+                        Margin="0"
+                        HorizontalAlignment="Right"
+                        ToolTip="Kopyala"
+                        Click="CopyCalcResult_Click" />
+            </Grid>
+
+            <!-- Display Card -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource InputBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="10,7"
+                    Margin="0,0,0,7">
+                <StackPanel>
+                    <TextBlock x:Name="ExpressionText"
+                               Text=""
+                               FontSize="11.5"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               TextAlignment="Right"
+                               TextTrimming="CharacterEllipsis"
+                               Height="16" />
+                    <TextBlock x:Name="DisplayText"
+                               Text="0"
+                               FontSize="24"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryTextBrush}"
+                               TextAlignment="Right"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <!-- Scientific Function Keys (Visible in Scientific Mode) -->
+            <UniformGrid x:Name="ScientificKeypad"
+                         Grid.Row="2"
+                         Rows="3"
+                         Columns="5"
+                         Visibility="Collapsed"
+                         Height="76"
+                         Margin="0,0,0,4">
+                <Button Content="sin" Style="{StaticResource CalcSciKeyStyle}" Tag="sin(" Click="CalcInput_Click" />
+                <Button Content="cos" Style="{StaticResource CalcSciKeyStyle}" Tag="cos(" Click="CalcInput_Click" />
+                <Button Content="tan" Style="{StaticResource CalcSciKeyStyle}" Tag="tan(" Click="CalcInput_Click" />
+                <Button Content="log" Style="{StaticResource CalcSciKeyStyle}" Tag="log(" Click="CalcInput_Click" />
+                <Button Content="ln" Style="{StaticResource CalcSciKeyStyle}" Tag="ln(" Click="CalcInput_Click" />
+
+                <Button Content="√" Style="{StaticResource CalcSciKeyStyle}" Tag="√(" Click="CalcInput_Click" />
+                <Button Content="x²" Style="{StaticResource CalcSciKeyStyle}" Tag="^2" Click="CalcInput_Click" />
+                <Button Content="xʸ" Style="{StaticResource CalcSciKeyStyle}" Tag="^" Click="CalcInput_Click" />
+                <Button Content="(" Style="{StaticResource CalcSciKeyStyle}" Tag="(" Click="CalcInput_Click" />
+                <Button Content=")" Style="{StaticResource CalcSciKeyStyle}" Tag=")" Click="CalcInput_Click" />
+
+                <Button Content="π" Style="{StaticResource CalcSciKeyStyle}" Tag="π" Click="CalcInput_Click" />
+                <Button Content="e" Style="{StaticResource CalcSciKeyStyle}" Tag="e" Click="CalcInput_Click" />
+                <Button Content="1/x" Style="{StaticResource CalcSciKeyStyle}" Click="Reciprocal_Click" />
+                <Button Content="|x|" Style="{StaticResource CalcSciKeyStyle}" Tag="abs(" Click="CalcInput_Click" />
+                <Button Content="n!" Style="{StaticResource CalcSciKeyStyle}" Tag="!" Click="CalcInput_Click" />
+            </UniformGrid>
+
+            <!-- Standard 4x5 Keypad -->
+            <UniformGrid Grid.Row="3" Rows="5" Columns="4">
+                <Button Content="C" Style="{StaticResource CalcOpKeyStyle}" Click="Clear_Click" />
+                <Button Content="⌫" Style="{StaticResource CalcOpKeyStyle}" Click="Backspace_Click" />
+                <Button Content="%" Style="{StaticResource CalcOpKeyStyle}" Tag="%" Click="CalcInput_Click" />
+                <Button Content="÷" Style="{StaticResource CalcOpKeyStyle}" Tag="÷" Click="CalcInput_Click" />
+
+                <Button Content="7" Style="{StaticResource CalcKeyStyle}" Tag="7" Click="CalcInput_Click" />
+                <Button Content="8" Style="{StaticResource CalcKeyStyle}" Tag="8" Click="CalcInput_Click" />
+                <Button Content="9" Style="{StaticResource CalcKeyStyle}" Tag="9" Click="CalcInput_Click" />
+                <Button Content="×" Style="{StaticResource CalcOpKeyStyle}" Tag="×" Click="CalcInput_Click" />
+
+                <Button Content="4" Style="{StaticResource CalcKeyStyle}" Tag="4" Click="CalcInput_Click" />
+                <Button Content="5" Style="{StaticResource CalcKeyStyle}" Tag="5" Click="CalcInput_Click" />
+                <Button Content="6" Style="{StaticResource CalcKeyStyle}" Tag="6" Click="CalcInput_Click" />
+                <Button Content="-" Style="{StaticResource CalcOpKeyStyle}" Tag="-" Click="CalcInput_Click" />
+
+                <Button Content="1" Style="{StaticResource CalcKeyStyle}" Tag="1" Click="CalcInput_Click" />
+                <Button Content="2" Style="{StaticResource CalcKeyStyle}" Tag="2" Click="CalcInput_Click" />
+                <Button Content="3" Style="{StaticResource CalcKeyStyle}" Tag="3" Click="CalcInput_Click" />
+                <Button Content="+" Style="{StaticResource CalcOpKeyStyle}" Tag="+" Click="CalcInput_Click" />
+
+                <Button Content="±" Style="{StaticResource CalcKeyStyle}" Click="Negate_Click" />
+                <Button Content="0" Style="{StaticResource CalcKeyStyle}" Tag="0" Click="CalcInput_Click" />
+                <Button Content="." Style="{StaticResource CalcKeyStyle}" Tag="." Click="CalcInput_Click" />
+                <Button Content="=" Style="{StaticResource CalcAccentKeyStyle}" Click="Equals_Click" />
+            </UniformGrid>
+        </Grid>
+
+        <!-- TAB 2: UNIT CONVERTER -->
+        <Grid x:Name="ConverterPanel" Grid.Row="1" Visibility="Collapsed">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <!-- Category Picker + Currency Refresh -->
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="CategoryComboBox"
+                                  Grid.Column="0"
+                                  Height="30"
+                                  FontSize="12"
+                                  SelectionChanged="CategoryComboBox_SelectionChanged" />
+                        <Button x:Name="RefreshRatesButton"
+                                Grid.Column="1"
+                                Content="&#xE72C;"
+                                FontFamily="Segoe MDL2 Assets"
+                                FontSize="12"
+                                Width="30"
+                                Height="30"
+                                Margin="6,0,0,0"
+                                Style="{StaticResource CalcKeyStyle}"
+                                Visibility="Collapsed"
+                                ToolTip="Kurları Güncelle"
+                                Click="RefreshRates_Click" />
+                    </Grid>
+
+                    <!-- From Section -->
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8"
+                            Margin="0,0,0,6">
+                        <StackPanel>
+                            <TextBlock x:Name="FromLabel"
+                                       Text="Kaynak"
+                                       FontSize="10.5"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SecondaryTextBrush}"
+                                       Margin="0,0,0,4" />
+                            <TextBox x:Name="FromValueBox"
+                                     Text="1"
+                                     FontSize="18"
+                                     FontWeight="SemiBold"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource PrimaryTextBrush}"
+                                     BorderBrush="{DynamicResource BorderBrush}"
+                                     BorderThickness="1"
+                                     Padding="8,5"
+                                     Margin="0,0,0,6"
+                                     TextChanged="FromValueBox_TextChanged" />
+                            <ComboBox x:Name="FromUnitComboBox"
+                                      Height="28"
+                                      FontSize="11.5"
+                                      SelectionChanged="UnitComboBox_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Swap Button -->
+                    <Button x:Name="SwapUnitsButton"
+                            Content="&#xE8AB;"
+                            FontFamily="Segoe MDL2 Assets"
+                            FontSize="13"
+                            Width="34"
+                            Height="28"
+                            HorizontalAlignment="Center"
+                            Margin="0,0,0,6"
+                            Style="{StaticResource CalcAccentKeyStyle}"
+                            ToolTip="Birimleri Değiştir"
+                            Click="SwapUnits_Click" />
+
+                    <!-- To Section -->
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,8"
+                            Margin="0,0,0,8">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,4">
+                                <TextBlock x:Name="ToLabel"
+                                           Text="Sonuç"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryTextBrush}" />
+                                <Button x:Name="CopyConvButton"
+                                        Content="&#xE8C8;"
+                                        FontFamily="Segoe MDL2 Assets"
+                                        FontSize="11"
+                                        Padding="6,2"
+                                        Margin="0"
+                                        HorizontalAlignment="Right"
+                                        Style="{StaticResource CalcSciKeyStyle}"
+                                        ToolTip="Sonucu Kopyala"
+                                        Click="CopyConvResult_Click" />
+                            </Grid>
+                            <Border Background="{DynamicResource InputBgBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="4"
+                                    Padding="8,6"
+                                    Margin="0,0,0,6">
+                                <TextBlock x:Name="ToValueText"
+                                           Text="0"
+                                           FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"
+                                           TextTrimming="CharacterEllipsis" />
+                            </Border>
+                            <ComboBox x:Name="ToUnitComboBox"
+                                      Height="28"
+                                      FontSize="11.5"
+                                      SelectionChanged="UnitComboBox_SelectionChanged" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Rate / Formula Summary -->
+                    <TextBlock x:Name="UnitSummaryText"
+                               Text=""
+                               FontSize="11"
+                               Foreground="{DynamicResource SecondaryTextBrush}"
+                               HorizontalAlignment="Center"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                    <TextBlock x:Name="RateStatusText"
+                               Text=""
+                               FontSize="10"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,2,0,0"
+                               Visibility="Collapsed" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

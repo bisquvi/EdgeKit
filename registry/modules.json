@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "2.0.0",
+  "appVersion": "2.1.0",
   "appPackages": {
     "frameworkDependentUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64.zip",
     "standaloneUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64-standalone.zip"
@@ -40,6 +40,18 @@
       "descriptionEn": "Playback controls, volume slider, and spinning vinyl for Spotify, YouTube, and system media.",
       "packageUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit.Module.Media.zip",
       "entryAssembly": "EdgeKit.Module.Media.dll",
+      "recommended": true
+    },
+    {
+      "id": "edge-calculation",
+      "name": "edgeCalculation",
+      "version": "2.1.0",
+      "iconGlyph": "\uE8EF",
+      "accentHex": "#F28B82",
+      "descriptionTr": "Normal/bilimsel hesap makinesi ve para birimi, ağırlık, uzunluk, sıcaklık, hacim, alan, hız ve veri birim çevirici.",
+      "descriptionEn": "Standard & scientific calculator plus currency, weight, length, temperature, volume, area, speed, and data unit converter.",
+      "packageUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit.Module.Calculation.zip",
+      "entryAssembly": "EdgeKit.Module.Calculation.dll",
       "recommended": true
     }
   ]

@@ -86,6 +86,7 @@ Drag the widget past the right edge of your screen to collapse it into color-cod
 | **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, midnight auto-reset, calendar reminders, drag-and-drop reorder, history & streak analytics, CSV/JSON export. |
 | **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Focus & break timer with customizable sets, circular progress ring, pixel animations, and optional chime notifications. |
 | **edgeMedia** | `EdgeKit.Module.Media` | Play/pause, skip, ±5s seek, master volume & mute control, and animated vinyl disc synced to active Windows media sessions. |
+| **edgeCalculation** | `EdgeKit.Module.Calculation` | Standard & scientific calculator plus live/offline currency and unit converter (kg/lb, cm/in, km/mi, temperature, volume, area, speed, data). |
 
 ---
 
@@ -125,7 +126,8 @@ EdgeKit/
 │   └── Modules/
 │       ├── EdgeNotes/           # EdgeKit.Module.Notes.dll + themes + module.json
 │       ├── EdgePomodoro/        # EdgeKit.Module.Pomodoro.dll + sprites + themes + module.json
-│       └── EdgeMedia/           # EdgeKit.Module.Media.dll + vinyl asset + themes + module.json
+│       ├── EdgeMedia/           # EdgeKit.Module.Media.dll + vinyl asset + themes + module.json
+│       └── EdgeCalculation/     # EdgeKit.Module.Calculation.dll + pastel red themes + module.json
 ├── registry/
 │   └── modules.json             # Official module catalog read by Installer & Settings
 ├── scripts/

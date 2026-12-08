@@ -1,0 +1,6 @@
+{
+  "id": "edge-calculation",
+  "name": "edgeCalculation",
+  "version": "2.1.0",
+  "entryAssembly": "EdgeKit.Module.Calculation.dll"
+}

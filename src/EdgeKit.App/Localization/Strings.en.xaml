@@ -213,4 +213,17 @@
     <sys:String x:Key="Str_ModulesDownloadError">Failed to download module: {0}</sys:String>
     <sys:String x:Key="Str_ModulesUninstallConfirm">Uninstall {0}? Your saved data will be preserved.</sys:String>
 
+    <!-- edgeCalculation Module -->
+    <sys:String x:Key="Str_ModuleCalculationShort">Calc</sys:String>
+    <sys:String x:Key="Str_PaletteCalculation">edgeCalculation (Pastel Red)</sys:String>
+    <sys:String x:Key="Str_CalcTabCalculator">Calculator</sys:String>
+    <sys:String x:Key="Str_CalcTabConverter">Converter</sys:String>
+    <sys:String x:Key="Str_CalcModeStandard">Standard</sys:String>
+    <sys:String x:Key="Str_CalcModeScientific">Scientific</sys:String>
+    <sys:String x:Key="Str_CalcCopy">Copy</sys:String>
+    <sys:String x:Key="Str_CalcRefreshRates">Refresh rates</sys:String>
+    <sys:String x:Key="Str_CalcSwapUnits">Swap units</sys:String>
+    <sys:String x:Key="Str_CalcFrom">From</sys:String>
+    <sys:String x:Key="Str_CalcTo">Result</sys:String>
+
 </ResourceDictionary>
