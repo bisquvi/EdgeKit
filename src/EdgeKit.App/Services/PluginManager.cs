@@ -42,8 +42,18 @@ public sealed class PluginManager : IDisposable
             }
 
             var path = _resolver.ResolveAssemblyToPath(assemblyName);
-            return path != null ? LoadFromAssemblyPath(path) : null;
+            return path != null ? LoadAssemblyWithoutLock(this, path) : null;
         }
+    }
+
+    /// <summary>
+    /// Loads a plugin DLL from a short-lived FileStream so Windows never holds a file lock
+    /// on %LocalAppData%\edgeKit\modules\*, enabling seamless in-place updates and uninstalls.
+    /// </summary>
+    private static Assembly LoadAssemblyWithoutLock(AssemblyLoadContext alc, string dllPath)
+    {
+        using var fs = new FileStream(dllPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        return alc.LoadFromStream(fs);
     }
 
     private readonly List<LoadedPlugin> _plugins = [];
@@ -98,7 +108,7 @@ public sealed class PluginManager : IDisposable
             if (string.IsNullOrEmpty(dllPath) || !File.Exists(dllPath)) return null;
 
             var alc = new PluginLoadContext(dllPath);
-            var asm = alc.LoadFromAssemblyPath(dllPath);
+            var asm = LoadAssemblyWithoutLock(alc, dllPath);
 
             var moduleType = asm.GetTypes().FirstOrDefault(t =>
                 typeof(IEdgeModule).IsAssignableFrom(t) &&
@@ -142,20 +152,23 @@ public sealed class PluginManager : IDisposable
         }
     }
 
-    public bool UnloadAndUninstallModule(string moduleId)
+    public void UnloadModule(string moduleId)
     {
         var plugin = _plugins.FirstOrDefault(p =>
             string.Equals(p.Module.Id, moduleId, StringComparison.OrdinalIgnoreCase));
 
-        if (plugin != null)
-        {
-            try { plugin.Module.SetEnabled(false); } catch { }
-            try { plugin.Module.Dispose(); } catch { }
-            _plugins.Remove(plugin);
-            RefreshCachedModules();
-            try { plugin.Context.Unload(); } catch { }
-        }
+        if (plugin == null) return;
 
+        try { plugin.Module.SetEnabled(false); } catch { }
+        try { plugin.Module.Dispose(); } catch { }
+        _plugins.Remove(plugin);
+        RefreshCachedModules();
+        try { plugin.Context.Unload(); } catch { }
+    }
+
+    public bool UnloadAndUninstallModule(string moduleId)
+    {
+        UnloadModule(moduleId);
         return ModulePackageManager.UninstallModule(moduleId);
     }
 

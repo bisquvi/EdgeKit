@@ -203,6 +203,7 @@ public partial class App : Application, IEdgeKitHost
             _pluginManager,
             OnSettingsUpdated,
             OnModuleInstalledOrRemoved,
+            OnModuleUpdatedInPlace,
             ExitApplication);
 
         _settingsWindow.Closed += (_, _) =>
@@ -262,6 +263,29 @@ public partial class App : Application, IEdgeKitHost
 
         _db.SaveSettings(_currentSettings);
         OnSettingsUpdated(_currentSettings);
+    }
+
+    private IEdgeModule? OnModuleUpdatedInPlace(string moduleId, string targetDir, string entryAssembly, bool wasEnabled, bool wasActive)
+    {
+        if (_widgetWindow == null || _pluginManager == null || _db == null) return null;
+
+        _widgetWindow.DetachModuleView(moduleId);
+        _pluginManager.UnloadModule(moduleId);
+
+        var reloaded = _pluginManager.LoadModuleFromDirectory(targetDir, entryAssembly);
+        if (reloaded != null)
+        {
+            _currentSettings.SetModuleEnabled(reloaded.Id, wasEnabled);
+            if (wasActive && wasEnabled)
+            {
+                _currentSettings.ActiveModuleId = reloaded.Id;
+            }
+            reloaded.SetEnabled(wasEnabled);
+        }
+
+        _db.SaveSettings(_currentSettings);
+        OnSettingsUpdated(_currentSettings);
+        return reloaded;
     }
 
     private void ApplyTheme(AppTheme theme)
