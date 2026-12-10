@@ -213,6 +213,8 @@ public sealed class DatabaseService
         {
             var tasks = new List<TodoTask>();
             using var conn = OpenConnection();
+            var priorStreaks = GetPriorStreaksByTaskId(conn);
+
             using var cmd = conn.CreateCommand();
             cmd.CommandText = """
                 SELECT Id, Title, SortOrder, IsCompleted, IsActive, CreatedAt, CompletedAt,
@@ -226,14 +228,18 @@ public sealed class DatabaseService
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
             {
+                var id = reader.GetInt32(0);
+                priorStreaks.TryGetValue(id, out var priorStreak);
+
                 tasks.Add(new TodoTask
                 {
-                    Id = reader.GetInt32(0),
+                    Id = id,
                     Title = reader.GetString(1),
                     SortOrder = reader.GetInt32(2),
                     IsCompleted = reader.GetInt32(3) == 1,
                     IsActive = reader.GetInt32(4) == 1,
                     IsPermanent = true,
+                    PriorStreak = priorStreak,
                     CreatedAt = DateTime.TryParse(reader.GetString(5), out var created) ? created : DateTime.Now,
                     CompletedAt = reader.IsDBNull(6) ? null : DateTime.TryParse(reader.GetString(6), out var comp) ? comp : null,
                     ReminderEnabled = reader.GetInt32(7) == 1,
@@ -247,6 +253,54 @@ public sealed class DatabaseService
 
             return tasks;
         }
+    }
+
+    private static Dictionary<int, int> GetPriorStreaksByTaskId(SqliteConnection conn)
+    {
+        var today = DateTime.Today;
+        var todayStr = today.ToString(DateFormat);
+        var datesByTask = new Dictionary<int, HashSet<string>>();
+
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = """
+                SELECT TaskId, Date
+                FROM DailyHistory
+                WHERE IsCompleted = 1 AND Date < @today;
+                """;
+            cmd.Parameters.AddWithValue("@today", todayStr);
+
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                var taskId = reader.GetInt32(0);
+                var date = reader.GetString(1);
+                if (!datesByTask.TryGetValue(taskId, out var set))
+                {
+                    set = new HashSet<string>(StringComparer.Ordinal);
+                    datesByTask[taskId] = set;
+                }
+                set.Add(date);
+            }
+        }
+
+        var streaks = new Dictionary<int, int>(datesByTask.Count);
+        foreach (var (taskId, completedDates) in datesByTask)
+        {
+            var cursor = today.AddDays(-1);
+            var streak = 0;
+            while (completedDates.Contains(cursor.ToString(DateFormat)))
+            {
+                streak++;
+                cursor = cursor.AddDays(-1);
+            }
+            if (streak > 0)
+            {
+                streaks[taskId] = streak;
+            }
+        }
+
+        return streaks;
     }
 
     public TodoTask AddTask(string title)

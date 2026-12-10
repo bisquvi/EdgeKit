@@ -123,6 +123,11 @@ public sealed class PomodoroModule : IEdgeModule
     }
 
     public string? GetHeaderTitle() => null; // Pomodoro hides the header title
+
+    public ModuleHeaderAnimation? GetHeaderAnimation() =>
+        new("pack://application:,,,/EdgeKit.Module.Pomodoro;component/Assets/mantis_header_sheet.png",
+            FrameIntervalMs: 175,
+            DisplaySize: 53);
     public bool IsBlockingAutoHide(UIElement? view) => false;
     public bool HandleKeyDown(UIElement? view, KeyEventArgs e) => false;
     public IReadOnlyList<ModuleHeaderAction> GetHeaderActions() => [];

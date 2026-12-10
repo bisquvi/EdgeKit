@@ -95,6 +95,7 @@
     <sys:String x:Key="Str_PlaceholderTemp">Geçici görev ekle...</sys:String>
     <sys:String x:Key="Str_EmptyDaily">Henüz görev yok.&#x0a;Aşağıdan günlük görev ekleyin.</sys:String>
     <sys:String x:Key="Str_EmptyTemp">Geçici liste boş.&#x0a;Buradaki görevler istatistiklere eklenmez.</sys:String>
+    <sys:String x:Key="Str_StreakTooltip">{0} günlük seri</sys:String>
 
     <!-- Reminders -->
     <sys:String x:Key="Str_ReminderTitle">Hatırlatıcı</sys:String>

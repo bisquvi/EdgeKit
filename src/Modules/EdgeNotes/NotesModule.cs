@@ -177,7 +177,12 @@ public sealed class NotesModule : IEdgeModule
         HeaderTitleChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    public string? GetHeaderTitle() => DateTime.Today.ToString("d MMMM, dddd", Loc.CurrentCulture);
+    public string? GetHeaderTitle() => null;
+
+    public ModuleHeaderAnimation? GetHeaderAnimation() =>
+        new("pack://application:,,,/EdgeKit.Module.Notes;component/Assets/octopus_bg_sheet.png",
+            FrameIntervalMs: 170,
+            DisplaySize: 53);
 
     public bool IsBlockingAutoHide(UIElement? view) =>
         view is NotesModuleView nv && nv.IsReminderDialogOpen;

@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\octopus_bg_sheet.png" />
+    <Resource Include="Assets\fire_streak_sheet.png" />
   </ItemGroup>
 
   <ItemGroup>

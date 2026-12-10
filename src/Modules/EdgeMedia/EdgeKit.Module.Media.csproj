@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\vinyl_pixel.png" />
+    <Resource Include="Assets\cat_header_sheet.png" />
   </ItemGroup>
 
   <ItemGroup>

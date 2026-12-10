@@ -73,7 +73,12 @@ public sealed class CalculationModule : IEdgeModule
         if (view is CalculationModuleView cv) cv.RefreshLocalization();
     }
 
-    public string? GetHeaderTitle() => "edgeCalculation";
+    public string? GetHeaderTitle() => null;
+
+    public ModuleHeaderAnimation? GetHeaderAnimation() =>
+        new("pack://application:,,,/EdgeKit.Module.Calculation;component/Assets/axolotl_header_sheet.png",
+            FrameIntervalMs: 175,
+            DisplaySize: 53);
     public bool IsBlockingAutoHide(UIElement? view) => false;
 
     public bool HandleKeyDown(UIElement? view, KeyEventArgs e)

@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\axolotl_header_sheet.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="module.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

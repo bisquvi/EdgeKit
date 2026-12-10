@@ -6,6 +6,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using EdgeKit.Core;
 using edgeNotes.Data;
@@ -20,6 +21,24 @@ public partial class NotesModuleView : UserControl
     private readonly ObservableCollection<TodoTask> _permanentTasks = [];
     private readonly ObservableCollection<TodoTask> _temporaryTasks = [];
     private readonly DispatcherTimer _reminderClickTimer;
+    private readonly DispatcherTimer _fireAnimTimer;
+
+    private byte[][]? _fireFrames;
+    private int _fireTileSize;
+    private int _fireFrameIndex;
+
+    public static readonly DependencyProperty FireStreakSurfaceProperty =
+        DependencyProperty.Register(
+            nameof(FireStreakSurface),
+            typeof(WriteableBitmap),
+            typeof(NotesModuleView),
+            new PropertyMetadata(null));
+
+    public WriteableBitmap? FireStreakSurface
+    {
+        get => (WriteableBitmap?)GetValue(FireStreakSurfaceProperty);
+        private set => SetValue(FireStreakSurfaceProperty, value);
+    }
 
     private enum NotesTab
     {
@@ -88,17 +107,160 @@ public partial class NotesModuleView : UserControl
             }
         };
 
+        _fireAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(115) };
+        _fireAnimTimer.Tick += FireAnimTimer_Tick;
+
+        UpdateDateWatermark();
+
         SizeChanged += (_, _) => UpdateProgressBar(animate: false);
+        IsVisibleChanged += (_, _) => SyncFirePlayback();
         Loaded += (_, _) =>
         {
+            UpdateDateWatermark();
             ApplyTabVisuals();
             UpdateProgressBar(animate: false);
+            SyncFirePlayback();
         };
     }
 
     public void StopTimers()
     {
         _reminderClickTimer.Stop();
+        _fireAnimTimer.Stop();
+        _fireFrames = null;
+        FireStreakSurface = null;
+    }
+
+    private void UpdateDateWatermark()
+    {
+        var today = DateTime.Today;
+        var culture = Loc.CurrentCulture;
+        DateDayNumberText.Text = today.Day.ToString(CultureInfo.InvariantCulture);
+        DateMonthNameText.Text = culture.TextInfo.ToTitleCase(today.ToString("MMMM", culture));
+        DateDayNameText.Text = culture.TextInfo.ToTitleCase(today.ToString("dddd", culture));
+    }
+
+    private void EnsureFireFramesLoaded()
+    {
+        if (_fireFrames != null && FireStreakSurface != null) return;
+
+        const string uri = "pack://application:,,,/EdgeKit.Module.Notes;component/Assets/fire_streak_sheet.png";
+        try
+        {
+            var streamInfo = Application.GetResourceStream(new Uri(uri, UriKind.Absolute));
+            if (streamInfo == null) return;
+
+            using var stream = streamInfo.Stream;
+            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            BitmapSource src = decoder.Frames[0];
+            if (src.Format != PixelFormats.Bgra32)
+            {
+                src = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+            }
+
+            var tile = src.PixelHeight;
+            var count = tile > 0 ? src.PixelWidth / tile : 0;
+            if (count <= 0) return;
+
+            var stride = tile * 4;
+            var frames = new byte[count][];
+            for (var i = 0; i < count; i++)
+            {
+                var buf = new byte[tile * stride];
+                src.CopyPixels(new Int32Rect(i * tile, 0, tile, tile), buf, stride, 0);
+                frames[i] = buf;
+            }
+
+            _fireTileSize = tile;
+            _fireFrames = frames;
+            _fireFrameIndex = 0;
+
+            if (FireStreakSurface == null || FireStreakSurface.PixelWidth != tile)
+            {
+                FireStreakSurface = new WriteableBitmap(tile, tile, 96, 96, PixelFormats.Bgra32, null);
+            }
+        }
+        catch
+        {
+            // Keep UI resilient
+        }
+    }
+
+    private void SyncFirePlayback()
+    {
+        var hasActiveFlame = IsVisible
+                             && _activeTab == NotesTab.Permanent
+                             && _permanentTasks.Any(t => t.IsCompleted);
+
+        if (!hasActiveFlame)
+        {
+            _fireAnimTimer.Stop();
+            return;
+        }
+
+        EnsureFireFramesLoaded();
+        if (_fireFrames == null || _fireFrames.Length == 0 || FireStreakSurface == null)
+        {
+            _fireAnimTimer.Stop();
+            return;
+        }
+
+        RenderFireFrame(_fireFrameIndex % _fireFrames.Length);
+        if (!_fireAnimTimer.IsEnabled)
+        {
+            _fireAnimTimer.Start();
+        }
+    }
+
+    private void FireAnimTimer_Tick(object? sender, EventArgs e)
+    {
+        if (!IsVisible
+            || _activeTab != NotesTab.Permanent
+            || _fireFrames == null
+            || _fireFrames.Length == 0
+            || FireStreakSurface == null
+            || !_permanentTasks.Any(t => t.IsCompleted))
+        {
+            _fireAnimTimer.Stop();
+            return;
+        }
+
+        _fireFrameIndex = (_fireFrameIndex + 1) % _fireFrames.Length;
+        RenderFireFrame(_fireFrameIndex);
+    }
+
+    private void RenderFireFrame(int index)
+    {
+        var surface = FireStreakSurface;
+        if (surface == null || _fireFrames == null || index < 0 || index >= _fireFrames.Length)
+            return;
+
+        var stride = _fireTileSize * 4;
+        surface.WritePixels(new Int32Rect(0, 0, _fireTileSize, _fireTileSize), _fireFrames[index], stride, 0);
+    }
+
+    private static void PlayStreakIgniteAnimation(FrameworkElement checkBox)
+    {
+        var container = FindParent<ListBoxItem>(checkBox);
+        var badge = FindChild<StackPanel>(container, "StreakBadge");
+        if (badge?.RenderTransform is not ScaleTransform scale) return;
+
+        var pop = new DoubleAnimationUsingKeyFrames
+        {
+            Duration = TimeSpan.FromMilliseconds(360)
+        };
+        pop.KeyFrames.Add(new DiscreteDoubleKeyFrame(0.35, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(
+            1.35,
+            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(170)),
+            new BackEase { Amplitude = 0.55, EasingMode = EasingMode.EaseOut }));
+        pop.KeyFrames.Add(new EasingDoubleKeyFrame(
+            1.0,
+            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(360)),
+            new CubicEase { EasingMode = EasingMode.EaseOut }));
+
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
     }
 
     public void ReloadTasks()
@@ -115,12 +277,15 @@ public partial class NotesModuleView : UserControl
             _temporaryTasks.Add(temp);
         }
 
+        UpdateDateWatermark();
         ApplyTabVisuals();
         UpdateCompletionDisplay(animateProgress: false);
+        SyncFirePlayback();
     }
 
     public void RefreshLocalizationAndTheme()
     {
+        UpdateDateWatermark();
         ApplyTabVisuals();
         UpdateCompletionDisplay(animateProgress: false);
         foreach (var task in _permanentTasks)
@@ -239,6 +404,7 @@ public partial class NotesModuleView : UserControl
         TaskListContainer.Visibility = isCalendar ? Visibility.Collapsed : Visibility.Visible;
         AddTaskFooter.Visibility = isCalendar ? Visibility.Collapsed : Visibility.Visible;
         CalendarViewContainer.Visibility = isCalendar ? Visibility.Visible : Visibility.Collapsed;
+        SyncFirePlayback();
 
         if (_activeTab == NotesTab.Permanent)
         {
@@ -341,9 +507,18 @@ public partial class NotesModuleView : UserControl
         if (sender is CheckBox cb && cb.DataContext is TodoTask task)
         {
             if (_isTemporaryTab)
+            {
                 _db.SetTempTaskCompleted(task.Id, task.IsCompleted);
+            }
             else
+            {
                 _db.SetTaskCompleted(task.Id, task.IsCompleted);
+                SyncFirePlayback();
+                if (task.IsCompleted)
+                {
+                    PlayStreakIgniteAnimation(cb);
+                }
+            }
 
             UpdateCompletionDisplay();
         }
@@ -438,6 +613,7 @@ public partial class NotesModuleView : UserControl
                 _db.SoftDeleteTask(task.Id);
                 _permanentTasks.Remove(task);
                 _db.UpdateTaskOrder(_permanentTasks);
+                SyncFirePlayback();
                 RemindersChanged?.Invoke(this, EventArgs.Empty);
             }
             UpdateCompletionDisplay();

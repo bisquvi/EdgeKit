@@ -21,6 +21,7 @@
   <ItemGroup>
     <Resource Include="Assets\pomodoro_lofi_sheet.png" />
     <Resource Include="Assets\pomodoro_break_sheet.png" />
+    <Resource Include="Assets\mantis_header_sheet.png" />
   </ItemGroup>
 
   <ItemGroup>

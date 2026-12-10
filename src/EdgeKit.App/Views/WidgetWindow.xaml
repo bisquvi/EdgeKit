@@ -36,14 +36,22 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Unified Header: Module Title / Date, Pinned Badge, Module & Common Actions -->
-            <Grid Grid.Row="0" Margin="0,0,0,8" PreviewMouseWheel="Header_PreviewMouseWheel">
+            <!-- Unified Header: Module Animation / Title / Date, Pinned Badge, Module & Common Actions -->
+            <Grid Grid.Row="0" MinHeight="42" Margin="0,0,0,8" PreviewMouseWheel="Header_PreviewMouseWheel">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image x:Name="HeaderAnimationImage"
+                           Width="53"
+                           Height="53"
+                           Visibility="Collapsed"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                           SnapsToDevicePixels="True"
+                           VerticalAlignment="Center"
+                           Margin="-2,-5,6,-5" />
                     <TextBlock x:Name="HeaderTitleText"
                                Text="edgeKit"
                                FontSize="15"
@@ -51,21 +59,21 @@
                                Foreground="{DynamicResource PrimaryTextBrush}"
                                TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border x:Name="PinnedBadge"
                             Visibility="Collapsed"
                             Background="{DynamicResource AccentBrush}"
                             CornerRadius="3"
                             Padding="5,1"
-                            Margin="6,0,0,0"
+                            Margin="0,0,6,0"
                             VerticalAlignment="Center">
                         <TextBlock Text="{DynamicResource Str_PinnedBadge}"
                                    FontSize="9.5"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource AccentTextBrush}" />
                     </Border>
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="LockButton"
                             Style="{StaticResource IconButtonStyle}"
                             Content="&#xE785;"

@@ -6,6 +6,11 @@ namespace EdgeKit.Core;
 
 public sealed record ModuleDropletStyle(string FillHex, string IconHex, string IconGlyph);
 
+public sealed record ModuleHeaderAnimation(
+    string SpriteSheetPackUri,
+    int FrameIntervalMs = 175,
+    double DisplaySize = 53);
+
 public sealed record ModuleHeaderAction(
     string Id,
     string IconGlyph,
@@ -101,6 +106,9 @@ public interface IEdgeModule : IDisposable
 
     /// <summary>Returns header title text, or null to hide the header title for this module.</summary>
     string? GetHeaderTitle();
+
+    /// <summary>Optional pixel-art sprite sheet animation displayed in the widget header bar.</summary>
+    ModuleHeaderAnimation? GetHeaderAnimation() => null;
 
     /// <summary>Returns true if a modal/popup inside the module should prevent dock hover-peek auto-hide.</summary>
     bool IsBlockingAutoHide(UIElement? view);

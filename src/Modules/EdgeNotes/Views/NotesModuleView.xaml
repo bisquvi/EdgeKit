@@ -101,6 +101,50 @@
 
         <!-- Task List (Drag & Drop Reorderable) -->
         <Grid x:Name="TaskListContainer" Grid.Row="3">
+            <!-- Aesthetic 3-Line Stacked Date Indicator (Right side where octopus used to be) -->
+            <StackPanel x:Name="DateWatermarkPanel"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center"
+                        Margin="0,0,20,0"
+                        Opacity="0.96"
+                        IsHitTestVisible="False">
+                <StackPanel.Effect>
+                    <DropShadowEffect Color="#9E3B06"
+                                      ShadowDepth="0"
+                                      BlurRadius="2.5"
+                                      Opacity="0.72" />
+                </StackPanel.Effect>
+                <TextBlock x:Name="DateDayNumberText"
+                           Text="10"
+                           FontSize="50"
+                           FontWeight="ExtraBold"
+                           LineHeight="50"
+                           LineStackingStrategy="BlockLineHeight"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource AccentBrush}" />
+                <Border Height="2"
+                        Width="36"
+                        CornerRadius="1"
+                        HorizontalAlignment="Center"
+                        Background="{DynamicResource AccentBrush}"
+                        Opacity="0.55"
+                        Margin="0,4,0,6" />
+                <TextBlock x:Name="DateMonthNameText"
+                           Text="Aralık"
+                           FontSize="18"
+                           FontWeight="Bold"
+                           HorizontalAlignment="Center"
+                           Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock x:Name="DateDayNameText"
+                           Text="Perşembe"
+                           FontSize="14.5"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Center"
+                           Margin="0,2,0,0"
+                           Opacity="0.92"
+                           Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+
             <TextBlock x:Name="EmptyStateText"
                        Text="{DynamicResource Str_EmptyDaily}"
                        TextAlignment="Center"
@@ -142,12 +186,18 @@
                     <DataTemplate>
                         <Border x:Name="ItemBorder"
                                 CornerRadius="6"
-                                Padding="8,7"
                                 BorderThickness="1"
                                 BorderBrush="Transparent"
                                 Background="Transparent">
                             <Grid>
+                                <Border x:Name="ItemHoverBg"
+                                        CornerRadius="6"
+                                        Background="{DynamicResource HoverBgBrush}"
+                                        Opacity="0"
+                                        IsHitTestVisible="False" />
+                                <Grid Margin="8,7">
                                 <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -157,11 +207,37 @@
                                           Style="{StaticResource TaskCheckBoxStyle}"
                                           IsChecked="{Binding IsCompleted, Mode=TwoWay}"
                                           Click="TaskCheckBox_Click"
-                                          Margin="0,0,10,0" />
+                                          Margin="0,0,8,0" />
+
+                                <!-- Duolingo-style Pixel-Art Fire Streak Badge (Monthly tasks only, when completed) -->
+                                <StackPanel x:Name="StreakBadge"
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            Visibility="Collapsed"
+                                            Margin="0,0,7,0"
+                                            RenderTransformOrigin="0.5,0.5"
+                                            ToolTip="{Binding StreakToolTip}">
+                                    <StackPanel.RenderTransform>
+                                        <ScaleTransform x:Name="StreakBadgeScale" ScaleX="1" ScaleY="1" />
+                                    </StackPanel.RenderTransform>
+                                    <Image Width="16"
+                                           Height="16"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,2,0"
+                                           Source="{Binding FireStreakSurface, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                                           SnapsToDevicePixels="True" />
+                                    <TextBlock Text="{Binding StreakCount}"
+                                               FontSize="11.5"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}" />
+                                </StackPanel>
 
                                 <!-- Read-only Title + Active Reminder Badge -->
                                 <StackPanel x:Name="TitlePanel"
-                                            Grid.Column="1"
+                                            Grid.Column="2"
                                             VerticalAlignment="Center">
                                     <TextBlock x:Name="TitleText"
                                                Text="{Binding Title}"
@@ -189,7 +265,7 @@
 
                                 <!-- Inline Edit TextBox -->
                                 <TextBox x:Name="EditBox"
-                                         Grid.Column="1"
+                                         Grid.Column="2"
                                          Text="{Binding Title, UpdateSourceTrigger=Explicit}"
                                          Visibility="Collapsed"
                                          FontSize="13"
@@ -204,7 +280,7 @@
 
                                 <!-- Hover Actions: Reminder, Edit & Delete -->
                                 <StackPanel x:Name="ActionButtons"
-                                            Grid.Column="2"
+                                            Grid.Column="3"
                                             Orientation="Horizontal"
                                             Opacity="0"
                                             IsHitTestVisible="False"
@@ -226,12 +302,13 @@
                                             ToolTip="{DynamicResource Str_Delete}"
                                             Click="DeleteTask_Click" />
                                 </StackPanel>
+                                </Grid>
                             </Grid>
                         </Border>
 
                         <DataTemplate.Triggers>
                             <Trigger SourceName="ItemBorder" Property="IsMouseOver" Value="True">
-                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource HoverBgBrush}" />
+                                <Setter TargetName="ItemHoverBg" Property="Opacity" Value="0.45" />
                                 <Setter TargetName="ActionButtons" Property="Opacity" Value="1" />
                                 <Setter TargetName="ActionButtons" Property="IsHitTestVisible" Value="True" />
                             </Trigger>
@@ -247,6 +324,13 @@
                                 <Setter TargetName="ReminderButton" Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
                                 <Setter TargetName="ReminderBadge" Property="Visibility" Value="Visible" />
                             </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsPermanent}" Value="True" />
+                                    <Condition Binding="{Binding IsCompleted}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="StreakBadge" Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
                             <DataTrigger Binding="{Binding IsCompleted}" Value="True">
                                 <Setter TargetName="TitleText" Property="TextDecorations" Value="Strikethrough" />
                                 <Setter TargetName="TitleText" Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
@@ -255,6 +339,7 @@
                                 <Setter TargetName="TitlePanel" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="EditBox" Property="Visibility" Value="Visible" />
                                 <Setter TargetName="ActionButtons" Property="Visibility" Value="Collapsed" />
+                                <Setter TargetName="StreakBadge" Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>

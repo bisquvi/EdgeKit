@@ -101,6 +101,11 @@ public sealed class MediaModule : IEdgeModule
         return Loc.Get("Str_MediaNoSource", "Aktif medya yok");
     }
 
+    public ModuleHeaderAnimation? GetHeaderAnimation() =>
+        new("pack://application:,,,/EdgeKit.Module.Media;component/Assets/cat_header_sheet.png",
+            FrameIntervalMs: 155,
+            DisplaySize: 53);
+
     public bool IsBlockingAutoHide(UIElement? view) => false;
     public bool HandleKeyDown(UIElement? view, KeyEventArgs e) => false;
     public IReadOnlyList<ModuleHeaderAction> GetHeaderActions() => [];

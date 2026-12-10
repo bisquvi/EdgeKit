@@ -91,10 +91,10 @@ Switch between **Standard** and **Scientific** calculator modes (`sin`, `cos`, `
 
 | Module | Package | Highlights |
 | :--- | :--- | :--- |
-| **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, midnight auto-reset, calendar reminders, drag-and-drop reorder, history & streak analytics, CSV/JSON export. |
-| **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Focus & break timer with customizable sets, circular progress ring, pixel animations, and optional chime notifications. |
-| **edgeMedia** | `EdgeKit.Module.Media` | Play/pause, skip, ±5s seek, master volume & mute control, and animated vinyl disc synced to active Windows media sessions. |
-| **edgeCalculation** | `EdgeKit.Module.Calculation` | Standard & scientific calculator plus live/offline currency and unit converter (kg/lb, cm/in, km/mi, temperature, volume, area, speed, data). |
+| **edgeNotes** | `EdgeKit.Module.Notes` | Daily & temporary checklists, animated octopus header, stacked orange date display, Duolingo-style pixel-art fire streaks, midnight auto-reset, calendar reminders, drag-and-drop reorder, history & streak analytics, CSV/JSON export. |
+| **edgePomodoro** | `EdgeKit.Module.Pomodoro` | Focus & break timer with animated purple mantis header, customizable sets, circular progress ring, pixel animations, and optional chime notifications. |
+| **edgeMedia** | `EdgeKit.Module.Media` | Play/pause, skip, ±5s seek, master volume & mute control, animated cat header, and spinning vinyl disc synced to active Windows media sessions. |
+| **edgeCalculation** | `EdgeKit.Module.Calculation` | Standard & scientific calculator with animated axolotl header plus live/offline currency and unit converter (kg/lb, cm/in, km/mi, temperature, volume, area, speed, data). |
 
 ---
 

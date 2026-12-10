@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using EdgeKit.Core;
 using edgeNotes.Data;
@@ -22,6 +23,13 @@ public partial class WidgetWindow : Window
 
     private readonly DispatcherTimer _lockClickTimer;
     private readonly DispatcherTimer _peekWatchTimer;
+    private readonly DispatcherTimer _headerAnimTimer;
+
+    private WriteableBitmap? _headerAnimSurface;
+    private byte[][]? _headerAnimFrames;
+    private int _headerAnimTileSize;
+    private int _headerAnimFrameIndex;
+    private string? _loadedHeaderAnimUri;
 
     private AppSettings _settings;
     private string _activeModuleId = string.Empty;
@@ -67,6 +75,9 @@ public partial class WidgetWindow : Window
 
         _peekWatchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
         _peekWatchTimer.Tick += PeekWatchTimer_Tick;
+
+        _headerAnimTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(175) };
+        _headerAnimTimer.Tick += HeaderAnimTimer_Tick;
 
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
@@ -174,6 +185,7 @@ public partial class WidgetWindow : Window
     {
         _peekWatchTimer.Stop();
         _lockClickTimer.Stop();
+        StopHeaderAnimation(releaseBuffers: true);
 
         foreach (var (id, view) in _moduleViews)
         {
@@ -555,11 +567,138 @@ public partial class WidgetWindow : Window
             HeaderTitleText.Text = title;
             HeaderTitleText.Visibility = Visibility.Visible;
         }
+
+        UpdateHeaderAnimation(activeMod?.GetHeaderAnimation());
+    }
+
+    private void UpdateHeaderAnimation(ModuleHeaderAnimation? anim)
+    {
+        if (anim == null || string.IsNullOrWhiteSpace(anim.SpriteSheetPackUri))
+        {
+            StopHeaderAnimation(releaseBuffers: true);
+            HeaderAnimationImage.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        HeaderAnimationImage.Width = anim.DisplaySize;
+        HeaderAnimationImage.Height = anim.DisplaySize;
+        _headerAnimTimer.Interval = TimeSpan.FromMilliseconds(Math.Max(30, anim.FrameIntervalMs));
+
+        if (!string.Equals(_loadedHeaderAnimUri, anim.SpriteSheetPackUri, StringComparison.OrdinalIgnoreCase)
+            || _headerAnimFrames == null)
+        {
+            LoadHeaderAnimationFrames(anim.SpriteSheetPackUri);
+        }
+
+        if (_headerAnimFrames == null || _headerAnimFrames.Length == 0 || _headerAnimSurface == null)
+        {
+            HeaderAnimationImage.Visibility = Visibility.Collapsed;
+            _headerAnimTimer.Stop();
+            return;
+        }
+
+        HeaderAnimationImage.Visibility = Visibility.Visible;
+        RenderHeaderAnimFrame(_headerAnimFrameIndex % _headerAnimFrames.Length);
+
+        if (IsVisible && !_headerAnimTimer.IsEnabled)
+        {
+            _headerAnimTimer.Start();
+        }
+    }
+
+    private void LoadHeaderAnimationFrames(string packUri)
+    {
+        _headerAnimTimer.Stop();
+        _headerAnimFrames = null;
+        _loadedHeaderAnimUri = packUri;
+        _headerAnimFrameIndex = 0;
+
+        try
+        {
+            var streamInfo = Application.GetResourceStream(new Uri(packUri, UriKind.Absolute));
+            if (streamInfo == null) return;
+
+            using var stream = streamInfo.Stream;
+            var decoder = BitmapDecoder.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            BitmapSource src = decoder.Frames[0];
+            if (src.Format != PixelFormats.Bgra32)
+            {
+                src = new FormatConvertedBitmap(src, PixelFormats.Bgra32, null, 0);
+            }
+
+            var tile = src.PixelHeight;
+            var count = tile > 0 ? src.PixelWidth / tile : 0;
+            if (count <= 0) return;
+
+            var stride = tile * 4;
+            var frames = new byte[count][];
+            for (var i = 0; i < count; i++)
+            {
+                var buf = new byte[tile * stride];
+                src.CopyPixels(new Int32Rect(i * tile, 0, tile, tile), buf, stride, 0);
+                frames[i] = buf;
+            }
+
+            _headerAnimTileSize = tile;
+            _headerAnimFrames = frames;
+
+            if (_headerAnimSurface == null || _headerAnimSurface.PixelWidth != tile)
+            {
+                _headerAnimSurface = new WriteableBitmap(tile, tile, 96, 96, PixelFormats.Bgra32, null);
+                HeaderAnimationImage.Source = _headerAnimSurface;
+            }
+        }
+        catch
+        {
+            // Keep UI resilient if sprite sheet cannot be loaded
+        }
+    }
+
+    private void HeaderAnimTimer_Tick(object? sender, EventArgs e)
+    {
+        if (!IsVisible || _headerAnimFrames == null || _headerAnimFrames.Length == 0 || _headerAnimSurface == null)
+        {
+            _headerAnimTimer.Stop();
+            return;
+        }
+
+        _headerAnimFrameIndex = (_headerAnimFrameIndex + 1) % _headerAnimFrames.Length;
+        RenderHeaderAnimFrame(_headerAnimFrameIndex);
+    }
+
+    private void RenderHeaderAnimFrame(int index)
+    {
+        if (_headerAnimSurface == null || _headerAnimFrames == null || index < 0 || index >= _headerAnimFrames.Length)
+            return;
+
+        var stride = _headerAnimTileSize * 4;
+        _headerAnimSurface.WritePixels(new Int32Rect(0, 0, _headerAnimTileSize, _headerAnimTileSize), _headerAnimFrames[index], stride, 0);
+    }
+
+    private void StopHeaderAnimation(bool releaseBuffers)
+    {
+        _headerAnimTimer.Stop();
+        if (releaseBuffers)
+        {
+            _headerAnimFrames = null;
+            _headerAnimSurface = null;
+            _loadedHeaderAnimUri = null;
+            HeaderAnimationImage.Source = null;
+        }
     }
 
     private void NotifyModulesVisibility(bool forceHidden = false)
     {
         var widgetVisible = !forceHidden && IsVisible;
+        if (!widgetVisible)
+        {
+            _headerAnimTimer.Stop();
+        }
+        else if (_headerAnimFrames != null && _headerAnimFrames.Length > 0 && HeaderAnimationImage.Visibility == Visibility.Visible)
+        {
+            if (!_headerAnimTimer.IsEnabled) _headerAnimTimer.Start();
+        }
+
         foreach (var mod in _pluginManager.Modules)
         {
             var isActive = string.Equals(mod.Id, _activeModuleId, StringComparison.OrdinalIgnoreCase);

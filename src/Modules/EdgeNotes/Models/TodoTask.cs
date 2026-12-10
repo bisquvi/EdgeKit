@@ -17,6 +17,7 @@ public sealed class TodoTask : INotifyPropertyChanged
     private int _sortOrder;
     private bool _isEditing;
     private bool _isPermanent = true;
+    private int _priorStreak;
     private bool _reminderEnabled;
     private ReminderMode _reminderMode = ReminderMode.Daily;
     private string? _reminderTime;
@@ -33,6 +34,7 @@ public sealed class TodoTask : INotifyPropertyChanged
             if (_isPermanent == value) return;
             _isPermanent = value;
             OnPropertyChanged();
+            OnStreakDisplayChanged();
         }
     }
 
@@ -55,8 +57,28 @@ public sealed class TodoTask : INotifyPropertyChanged
             if (_isCompleted == value) return;
             _isCompleted = value;
             OnPropertyChanged();
+            OnStreakDisplayChanged();
         }
     }
+
+    /// <summary>
+    /// Consecutive completed days ending yesterday (loaded from DailyHistory).
+    /// </summary>
+    public int PriorStreak
+    {
+        get => _priorStreak;
+        set
+        {
+            if (_priorStreak == value) return;
+            _priorStreak = value;
+            OnPropertyChanged();
+            OnStreakDisplayChanged();
+        }
+    }
+
+    public int StreakCount => IsPermanent ? (IsCompleted ? PriorStreak + 1 : PriorStreak) : 0;
+
+    public string StreakToolTip => Loc.Format("Str_StreakTooltip", StreakCount);
 
     public int SortOrder
     {
@@ -202,6 +224,13 @@ public sealed class TodoTask : INotifyPropertyChanged
     public void RefreshLocalizedProperties()
     {
         OnReminderDisplayChanged();
+        OnStreakDisplayChanged();
+    }
+
+    private void OnStreakDisplayChanged()
+    {
+        OnPropertyChanged(nameof(StreakCount));
+        OnPropertyChanged(nameof(StreakToolTip));
     }
 
     private void OnReminderDisplayChanged()

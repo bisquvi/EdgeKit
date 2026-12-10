@@ -95,6 +95,7 @@
     <sys:String x:Key="Str_PlaceholderTemp">Add a temporary task...</sys:String>
     <sys:String x:Key="Str_EmptyDaily">No tasks yet.&#x0a;Add a daily task below.</sys:String>
     <sys:String x:Key="Str_EmptyTemp">Temporary list is empty.&#x0a;Tasks here are not tracked in statistics.</sys:String>
+    <sys:String x:Key="Str_StreakTooltip">{0}-day streak</sys:String>
 
     <!-- Reminders -->
     <sys:String x:Key="Str_ReminderTitle">Reminder</sys:String>
