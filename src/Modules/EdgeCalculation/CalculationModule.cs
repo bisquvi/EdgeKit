@@ -14,7 +14,7 @@ public sealed class CalculationModule : IEdgeModule
 
     public string Id => "edge-calculation";
     public string DisplayName => "edgeCalculation";
-    public string Version => "2.1.3";
+    public string Version => "2.2.0";
     public int SortOrder => 30;
     public string IconGlyph => "\uE8EF";
     public ModuleDropletStyle DropletStyle => new("#F28B82", "#101935", "\uE8EF");

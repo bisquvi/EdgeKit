@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "2.1.3",
+  "appVersion": "2.2.0",
   "appPackages": {
     "frameworkDependentUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64.zip",
     "standaloneUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64-standalone.zip"
@@ -9,7 +9,7 @@
     {
       "id": "edge-notes",
       "name": "edgeNotes",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "iconGlyph": "\uE762",
       "accentHex": "#FF9D50",
       "descriptionTr": "Günlük & geçici yapılacaklar listesi, takvim hatırlatıcıları, geçmiş ve istatistikler.",
@@ -21,7 +21,7 @@
     {
       "id": "edge-pomodoro",
       "name": "edgePomodoro",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "iconGlyph": "\uE916",
       "accentHex": "#5A72FF",
       "descriptionTr": "Özelleştirilebilir çalışma/mola setleri, piksel animasyonlar ve bildirim sesleri.",
@@ -33,7 +33,7 @@
     {
       "id": "edge-media",
       "name": "edgeMedia",
-      "version": "2.0.0",
+      "version": "2.2.0",
       "iconGlyph": "\uE8D6",
       "accentHex": "#A3FFD6",
       "descriptionTr": "Spotify, YouTube ve sistem medyası için oynatma, ses kontrolü ve dönen plak görünümü.",
@@ -45,7 +45,7 @@
     {
       "id": "edge-calculation",
       "name": "edgeCalculation",
-      "version": "2.1.3",
+      "version": "2.2.0",
       "iconGlyph": "\uE8EF",
       "accentHex": "#F28B82",
       "descriptionTr": "Normal/bilimsel hesap makinesi ve para birimi, ağırlık, uzunluk, sıcaklık, hacim, alan, hız ve veri birim çevirici.",

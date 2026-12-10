@@ -79,7 +79,7 @@ public static class ModulePackageManager
         return new ModuleCatalog
         {
             SchemaVersion = 1,
-            AppVersion = "2.1.3",
+            AppVersion = "2.2.0",
             AppPackages = new AppPackageDownloads
             {
                 FrameworkDependentUrl = $"{dlBase}/EdgeKit-App-win-x64.zip",
@@ -91,7 +91,7 @@ public static class ModulePackageManager
                 {
                     Id = "edge-notes",
                     Name = "edgeNotes",
-                    Version = "2.0.0",
+                    Version = "2.2.0",
                     IconGlyph = "\uE762",
                     AccentHex = "#FF9D50",
                     DescriptionTr = "Günlük & geçici yapılacaklar listesi, takvim hatırlatıcıları, geçmiş ve istatistikler.",
@@ -104,7 +104,7 @@ public static class ModulePackageManager
                 {
                     Id = "edge-pomodoro",
                     Name = "edgePomodoro",
-                    Version = "2.0.0",
+                    Version = "2.2.0",
                     IconGlyph = "\uE916",
                     AccentHex = "#5A72FF",
                     DescriptionTr = "Özelleştirilebilir çalışma/mola setleri, piksel animasyonlar ve bildirim sesleri.",
@@ -117,7 +117,7 @@ public static class ModulePackageManager
                 {
                     Id = "edge-media",
                     Name = "edgeMedia",
-                    Version = "2.0.0",
+                    Version = "2.2.0",
                     IconGlyph = "\uE8D6",
                     AccentHex = "#A3FFD6",
                     DescriptionTr = "Spotify, YouTube ve sistem medyası için oynatma, ses kontrolü ve dönen plak görünümü.",
@@ -130,7 +130,7 @@ public static class ModulePackageManager
                 {
                     Id = "edge-calculation",
                     Name = "edgeCalculation",
-                    Version = "2.1.3",
+                    Version = "2.2.0",
                     IconGlyph = "\uE8EF",
                     AccentHex = "#F28B82",
                     DescriptionTr = "Normal/bilimsel hesap makinesi ve para birimi, ağırlık, uzunluk, sıcaklık, hacim, alan, hız ve veri birim çevirici.",

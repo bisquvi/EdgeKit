@@ -14,7 +14,7 @@ public sealed class MediaModule : IEdgeModule
 
     public string Id => "edge-media";
     public string DisplayName => "edgeMedia";
-    public string Version => "2.0.0";
+    public string Version => "2.2.0";
     public int SortOrder => 20;
     public string IconGlyph => "\uE8D6";
     public ModuleDropletStyle DropletStyle => new("#A3FFD6", "#1C1678", "\uE8D6");

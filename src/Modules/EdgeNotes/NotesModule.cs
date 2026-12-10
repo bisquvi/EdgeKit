@@ -20,7 +20,7 @@ public sealed class NotesModule : IEdgeModule
 
     public string Id => "edge-notes";
     public string DisplayName => "edgeNotes";
-    public string Version => "2.0.0";
+    public string Version => "2.2.0";
     public int SortOrder => 0;
     public string IconGlyph => "\uE762";
     public ModuleDropletStyle DropletStyle => new("#FF9D50", "#101935", "\uE762");

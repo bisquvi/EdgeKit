@@ -7,7 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>EdgeKit.Module.Notes</AssemblyName>
     <RootNamespace>edgeNotes</RootNamespace>
-    <Version>2.0.0</Version>
+    <Version>2.2.0</Version>
     <EnableDynamicLoading>true</EnableDynamicLoading>
   </PropertyGroup>
 
