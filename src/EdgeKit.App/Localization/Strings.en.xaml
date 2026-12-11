@@ -208,7 +208,13 @@
     <sys:String x:Key="Str_ModulesDownloading">Downloading...</sys:String>
     <sys:String x:Key="Str_ModulesUpdate">Update (v{0})</sys:String>
     <sys:String x:Key="Str_ModulesUpdating">Updating...</sys:String>
+    <sys:String x:Key="Str_ModulesUpdateAll">Update All ({0})</sys:String>
+    <sys:String x:Key="Str_ModulesUpdatingProgress">Updating ({0}/{1})...</sys:String>
     <sys:String x:Key="Str_ModulesUpdateError">Failed to update module: {0}</sys:String>
+    <sys:String x:Key="Str_AppUpdateAvailable">Core app update available (v{0})</sys:String>
+    <sys:String x:Key="Str_AppUpdateButton">Update App</sys:String>
+    <sys:String x:Key="Str_AppUpdating">Updating app...</sys:String>
+    <sys:String x:Key="Str_AppUpdateError">Failed to update app: {0}</sys:String>
     <sys:String x:Key="Str_ModulesUninstall">Uninstall</sys:String>
     <sys:String x:Key="Str_ModulesAllInstalled">All catalog modules are installed.</sys:String>
     <sys:String x:Key="Str_ModulesLoadingCatalog">Loading module catalog...</sys:String>

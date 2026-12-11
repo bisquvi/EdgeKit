@@ -9,9 +9,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>edgeKit</AssemblyName>
     <RootNamespace>edgeNotes</RootNamespace>
-    <Version>2.2.0</Version>
-    <AssemblyVersion>2.2.0.0</AssemblyVersion>
-    <FileVersion>2.2.0.0</FileVersion>
+    <Version>2.2.1</Version>
+    <AssemblyVersion>2.2.1.0</AssemblyVersion>
+    <FileVersion>2.2.1.0</FileVersion>
     <Product>EdgeKit Desktop Suite</Product>
     <Company>EdgeKit Open Source</Company>
     <Authors>EdgeKit Contributors</Authors>

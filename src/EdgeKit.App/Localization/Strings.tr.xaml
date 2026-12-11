@@ -208,7 +208,13 @@
     <sys:String x:Key="Str_ModulesDownloading">İndiriliyor...</sys:String>
     <sys:String x:Key="Str_ModulesUpdate">Güncelle (v{0})</sys:String>
     <sys:String x:Key="Str_ModulesUpdating">Güncelleniyor...</sys:String>
+    <sys:String x:Key="Str_ModulesUpdateAll">Tümünü Güncelle ({0})</sys:String>
+    <sys:String x:Key="Str_ModulesUpdatingProgress">Güncelleniyor ({0}/{1})...</sys:String>
     <sys:String x:Key="Str_ModulesUpdateError">Modül güncellenemedi: {0}</sys:String>
+    <sys:String x:Key="Str_AppUpdateAvailable">Ana uygulama güncellemesi mevcut (v{0})</sys:String>
+    <sys:String x:Key="Str_AppUpdateButton">Uygulamayı Güncelle</sys:String>
+    <sys:String x:Key="Str_AppUpdating">Uygulama güncelleniyor...</sys:String>
+    <sys:String x:Key="Str_AppUpdateError">Uygulama güncellenemedi: {0}</sys:String>
     <sys:String x:Key="Str_ModulesUninstall">Kaldır</sys:String>
     <sys:String x:Key="Str_ModulesAllInstalled">Katalogdaki tüm modüller yüklü.</sys:String>
     <sys:String x:Key="Str_ModulesLoadingCatalog">Modül kataloğu yükleniyor...</sys:String>

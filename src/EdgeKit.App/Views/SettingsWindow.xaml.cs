@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -23,6 +25,7 @@ public partial class SettingsWindow : Window
 
     private ModuleCatalog? _catalog;
     private bool _isLoading = true;
+    private bool _isBulkUpdating;
     private bool _hasPendingOpacitySave;
 
     public SettingsWindow(
@@ -121,6 +124,58 @@ public partial class SettingsWindow : Window
         InstalledModulesPanel.Children.Clear();
         var modules = _pluginManager.Modules;
 
+        var outdatedModules = GetOutdatedModules();
+        var hasAppUpdate = HasHostAppUpdate();
+        var totalUpdates = outdatedModules.Count + (hasAppUpdate ? 1 : 0);
+
+        if (totalUpdates > 0 && !_isBulkUpdating)
+        {
+            UpdateAllModulesButton.Content = Loc.Format("Str_ModulesUpdateAll", totalUpdates);
+            UpdateAllModulesButton.Visibility = Visibility.Visible;
+            UpdateAllModulesButton.IsEnabled = true;
+        }
+        else if (!_isBulkUpdating)
+        {
+            UpdateAllModulesButton.Visibility = Visibility.Collapsed;
+        }
+
+        var secondaryStyle = TryFindResource("SecondaryButtonStyle") as Style;
+        var accentStyle = TryFindResource("AccentButtonStyle") as Style;
+
+        if (hasAppUpdate && _catalog != null)
+        {
+            var appRow = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+            appRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            appRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+            var appLabel = new TextBlock
+            {
+                Text = Loc.Format("Str_AppUpdateAvailable", _catalog.AppVersion),
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 8, 0),
+                Foreground = TryFindResource("AccentBrush") as Brush ?? Brushes.Orange
+            };
+            Grid.SetColumn(appLabel, 0);
+            appRow.Children.Add(appLabel);
+
+            var appUpdateBtn = new Button
+            {
+                Content = Loc.Get("Str_AppUpdateButton", "Uygulamayı Güncelle"),
+                Padding = new Thickness(9, 3, 9, 3),
+                FontSize = 11,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            if (accentStyle != null) appUpdateBtn.Style = accentStyle;
+            appUpdateBtn.Click += async (_, _) => await UpdateHostAppAsync(appUpdateBtn);
+
+            Grid.SetColumn(appUpdateBtn, 1);
+            appRow.Children.Add(appUpdateBtn);
+            InstalledModulesPanel.Children.Add(appRow);
+        }
+
         if (modules.Count == 0)
         {
             InstalledModulesPanel.Children.Add(new TextBlock
@@ -132,9 +187,6 @@ public partial class SettingsWindow : Window
             });
             return;
         }
-
-        var secondaryStyle = TryFindResource("SecondaryButtonStyle") as Style;
-        var accentStyle = TryFindResource("AccentButtonStyle") as Style;
 
         foreach (var mod in modules)
         {
@@ -279,6 +331,178 @@ public partial class SettingsWindow : Window
         RebuildInstalledModulesUI();
         RebuildAvailableModulesUI();
         _isLoading = prevLoading;
+    }
+
+    private List<(IEdgeModule Module, ModuleCatalogEntry Entry)> GetOutdatedModules()
+    {
+        var list = new List<(IEdgeModule, ModuleCatalogEntry)>();
+        if (_catalog == null) return list;
+
+        foreach (var mod in _pluginManager.Modules)
+        {
+            var match = _catalog.Modules.FirstOrDefault(c =>
+                string.Equals(c.Id, mod.Id, StringComparison.OrdinalIgnoreCase));
+            if (match != null && IsNewerVersion(match.Version, mod.Version))
+            {
+                list.Add((mod, match));
+            }
+        }
+
+        return list;
+    }
+
+    private static string GetCurrentAppVersion()
+    {
+        var ver = Assembly.GetExecutingAssembly().GetName().Version;
+        return ver != null ? $"{ver.Major}.{ver.Minor}.{Math.Max(0, ver.Build)}" : "2.0.0";
+    }
+
+    private bool HasHostAppUpdate()
+    {
+        if (_catalog == null || string.IsNullOrWhiteSpace(_catalog.AppVersion)) return false;
+        var isStandalone = File.Exists(Path.Combine(AppContext.BaseDirectory, "coreclr.dll"));
+        var pkgUrl = isStandalone
+            ? _catalog.AppPackages.StandaloneUrl
+            : _catalog.AppPackages.FrameworkDependentUrl;
+        if (string.IsNullOrWhiteSpace(pkgUrl)) return false;
+
+        return IsNewerVersion(_catalog.AppVersion, GetCurrentAppVersion());
+    }
+
+    private async void UpdateAllModules_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isBulkUpdating || _catalog == null) return;
+
+        var outdated = GetOutdatedModules();
+        var hasAppUpdate = HasHostAppUpdate();
+        var total = outdated.Count + (hasAppUpdate ? 1 : 0);
+        if (total == 0) return;
+
+        _isBulkUpdating = true;
+        UpdateAllModulesButton.IsEnabled = false;
+        RefreshCatalogButton.IsEnabled = false;
+
+        var completed = 0;
+        var errors = new List<string>();
+
+        try
+        {
+            foreach (var (mod, entry) in outdated)
+            {
+                completed++;
+                UpdateAllModulesButton.Content = Loc.Format("Str_ModulesUpdatingProgress", completed, total);
+
+                var wasEnabled = _settings.IsModuleEnabled(mod.Id);
+                var wasActive = string.Equals(_settings.ActiveModuleId, mod.Id, StringComparison.OrdinalIgnoreCase);
+
+                try
+                {
+                    var targetDir = await ModulePackageManager.DownloadAndInstallModuleAsync(entry);
+                    var reloaded = _onModuleUpdated(mod.Id, targetDir, entry.EntryAssembly, wasEnabled, wasActive);
+                    if (reloaded == null)
+                    {
+                        errors.Add($"{mod.DisplayName}: assembly could not be loaded.");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    errors.Add($"{mod.DisplayName}: {ex.Message}");
+                }
+            }
+
+            if (hasAppUpdate && errors.Count == 0)
+            {
+                completed++;
+                UpdateAllModulesButton.Content = Loc.Format("Str_ModulesUpdatingProgress", completed, total);
+                await UpdateHostAppAsync(UpdateAllModulesButton);
+                return;
+            }
+        }
+        finally
+        {
+            _isBulkUpdating = false;
+            RefreshCatalogButton.IsEnabled = true;
+
+            _isLoading = true;
+            RebuildUnifiedThemeCombo();
+            RebuildInstalledModulesUI();
+            RebuildAvailableModulesUI();
+            _isLoading = false;
+        }
+
+        if (errors.Count > 0)
+        {
+            MessageBox.Show(
+                this,
+                Loc.Format("Str_ModulesUpdateError", string.Join("\n", errors)),
+                "edgeKit",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private async Task UpdateHostAppAsync(Button triggerButton)
+    {
+        if (_catalog == null) return;
+
+        var isStandalone = File.Exists(Path.Combine(AppContext.BaseDirectory, "coreclr.dll"));
+        var pkgUrl = isStandalone
+            ? _catalog.AppPackages.StandaloneUrl
+            : _catalog.AppPackages.FrameworkDependentUrl;
+        if (string.IsNullOrWhiteSpace(pkgUrl)) return;
+
+        triggerButton.IsEnabled = false;
+        triggerButton.Content = Loc.Get("Str_AppUpdating", "Uygulama güncelleniyor...");
+
+        try
+        {
+            var stagingDir = Path.Combine(EdgeKitPaths.DataDirectory, "_app_update_staging");
+            await ModulePackageManager.DownloadAndExtractZipAsync(pkgUrl, stagingDir);
+
+            var appDir = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            var exePath = Path.Combine(appDir, "edgeKit.exe");
+            var pid = Environment.ProcessId;
+            var scriptPath = Path.Combine(Path.GetTempPath(), $"edgekit_selfupdate_{pid}.cmd");
+
+            var script = $"""
+                @echo off
+                chcp 65001 >nul
+                setlocal
+                :waitloop
+                tasklist /FI "PID eq {pid}" 2>nul | find /I "{pid}" >nul
+                if not errorlevel 1 (
+                    timeout /t 1 /nobreak >nul
+                    goto waitloop
+                )
+                xcopy "{stagingDir}\*" "{appDir}\" /E /Y /Q >nul
+                rmdir /S /Q "{stagingDir}" >nul 2>&1
+                start "" "{exePath}"
+                del "%~f0" >nul 2>&1
+                """;
+
+            await File.WriteAllTextAsync(scriptPath, script, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = $"/c \"{scriptPath}\"",
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+
+            _onExitRequested();
+        }
+        catch (Exception ex)
+        {
+            triggerButton.IsEnabled = true;
+            triggerButton.Content = Loc.Get("Str_AppUpdateButton", "Uygulamayı Güncelle");
+            MessageBox.Show(
+                this,
+                Loc.Format("Str_AppUpdateError", ex.Message),
+                "edgeKit",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
     }
 
     private static bool IsNewerVersion(string? catalogVersion, string? installedVersion)

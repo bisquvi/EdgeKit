@@ -79,7 +79,7 @@ public static class ModulePackageManager
         return new ModuleCatalog
         {
             SchemaVersion = 1,
-            AppVersion = "2.2.0",
+            AppVersion = "2.2.1",
             AppPackages = new AppPackageDownloads
             {
                 FrameworkDependentUrl = $"{dlBase}/EdgeKit-App-win-x64.zip",

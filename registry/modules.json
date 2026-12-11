@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "2.2.0",
+  "appVersion": "2.2.1",
   "appPackages": {
     "frameworkDependentUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64.zip",
     "standaloneUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64-standalone.zip"
