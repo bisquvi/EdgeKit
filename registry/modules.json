@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "appVersion": "2.2.1",
+  "appVersion": "2.2.2",
   "appPackages": {
     "frameworkDependentUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64.zip",
     "standaloneUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit-App-win-x64-standalone.zip"
@@ -21,11 +21,11 @@
     {
       "id": "edge-pomodoro",
       "name": "edgePomodoro",
-      "version": "2.2.0",
+      "version": "2.2.2",
       "iconGlyph": "\uE916",
       "accentHex": "#5A72FF",
-      "descriptionTr": "Özelleştirilebilir çalışma/mola setleri, piksel animasyonlar ve bildirim sesleri.",
-      "descriptionEn": "Customizable work/break intervals, pixel animations, and completion chimes.",
+      "descriptionTr": "Özelleştirilebilir çalışma/mola setleri, piksel animasyonlar, dahili arka plan sesleri ve bildirim sesleri.",
+      "descriptionEn": "Customizable work/break intervals, pixel animations, built-in ambient sounds, and completion chimes.",
       "packageUrl": "https://github.com/bisquvi/EdgeKit/releases/latest/download/EdgeKit.Module.Pomodoro.zip",
       "entryAssembly": "EdgeKit.Module.Pomodoro.dll",
       "recommended": true

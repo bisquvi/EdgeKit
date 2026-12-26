@@ -65,6 +65,17 @@
     <sys:String x:Key="Str_PomoNotifWorkDone">{0}/{1}. çalışma seti bitti! Mola zamanı.</sys:String>
     <sys:String x:Key="Str_PomoNotifBreakDone">Mola bitti! {0}/{1}. çalışma seti başlıyor.</sys:String>
     <sys:String x:Key="Str_PomoNotifAllDone">Tebrikler! {0} setlik Pomodoro tamamlandı.</sys:String>
+    <sys:String x:Key="Str_PomoAmbientToggle">Arka Plan Sesleri</sys:String>
+    <sys:String x:Key="Str_PomoAmbientBackToGif">Animasyona Dön</sys:String>
+    <sys:String x:Key="Str_PomoAmbientMute">Sessize Al</sys:String>
+    <sys:String x:Key="Str_PomoAmbientUnmute">Sesi Aç</sys:String>
+    <sys:String x:Key="Str_PomoAmbientStop">Arka Plan Sesini Durdur</sys:String>
+    <sys:String x:Key="Str_PomoSoundWhiteNoise">White Noise</sys:String>
+    <sys:String x:Key="Str_PomoSoundBrownNoise">Brown Noise</sys:String>
+    <sys:String x:Key="Str_PomoSoundCafe">Cafe Sound</sys:String>
+    <sys:String x:Key="Str_PomoSoundLofi">Lofi Hiphop</sys:String>
+    <sys:String x:Key="Str_PomoSoundFireplace">Şömine Sesi</sys:String>
+    <sys:String x:Key="Str_PomoSoundRain">Yağmur Sesi</sys:String>
 
     <!-- Media Module -->
     <sys:String x:Key="Str_MediaDefaultSource">Medya</sys:String>

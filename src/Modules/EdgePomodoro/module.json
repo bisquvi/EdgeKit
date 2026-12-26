@@ -1,6 +1,6 @@
 {
   "id": "edge-pomodoro",
   "name": "edgePomodoro",
-  "version": "2.2.0",
+  "version": "2.2.2",
   "entryAssembly": "EdgeKit.Module.Pomodoro.dll"
 }

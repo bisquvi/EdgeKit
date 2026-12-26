@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
@@ -13,6 +15,7 @@ namespace edgeNotes.Views.Modules;
 public partial class PomodoroModuleView : UserControl
 {
     private readonly PomodoroService _pomodoro;
+    private readonly AmbientSoundService _ambient;
     private readonly Func<(int Work, int Break, int Sets, bool Sound)> _getConfig;
     private readonly Action<int, int, int> _saveConfig;
     private readonly DispatcherTimer _gifTimer;
@@ -23,20 +26,46 @@ public partial class PomodoroModuleView : UserControl
     private bool? _loadedIsBreak;
     private int _gifFrameIndex;
 
+    // Ambient sound 3D wheel picker state
+    private bool _isAmbientPickerOpen;
+    private readonly List<WheelItemVisual> _wheelItems = [];
+    private double _wheelCurrentOffset;
+    private int _wheelTargetIndex;
+    private bool _isWheelAnimating;
+    private long _lastWheelTick;
+    private bool _isDraggingWheel;
+    private double _dragStartY;
+    private double _dragStartOffset;
+    private bool _dragMoved;
+
+    private sealed class WheelItemVisual
+    {
+        public required AmbientSoundTrack Track { get; init; }
+        public required StackPanel Container { get; init; }
+        public required Ellipse PlayingDot { get; init; }
+        public required TextBlock Label { get; init; }
+        public required ScaleTransform Scale { get; init; }
+    }
+
     public PomodoroModuleView(
         PomodoroService pomodoro,
+        AmbientSoundService ambient,
         Func<(int Work, int Break, int Sets, bool Sound)> getConfig,
         Action<int, int, int> saveConfig)
     {
         InitializeComponent();
         _pomodoro = pomodoro;
+        _ambient = ambient;
         _getConfig = getConfig;
         _saveConfig = saveConfig;
 
         _gifTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _gifTimer.Tick += GifTimer_Tick;
 
+        BuildAmbientWheelItems();
+
         _pomodoro.StateChanged += OnPomodoroStateChanged;
+        _ambient.StateChanged += OnAmbientStateChanged;
         IsVisibleChanged += (_, _) => SyncGifPlayback();
         Loaded += (_, _) => RefreshVisuals();
     }
@@ -46,10 +75,17 @@ public partial class PomodoroModuleView : UserControl
         Dispatcher.Invoke(RefreshVisuals);
     }
 
+    private void OnAmbientStateChanged(object? sender, EventArgs e)
+    {
+        Dispatcher.Invoke(UpdateAmbientVisuals);
+    }
+
     public void StopAnimations()
     {
         _gifTimer.Stop();
+        StopWheelAnimation();
         _pomodoro.StateChanged -= OnPomodoroStateChanged;
+        _ambient.StateChanged -= OnAmbientStateChanged;
         _activeFramesPixels = null;
         _frameSurface = null;
         PhaseGifImage.Source = null;
@@ -107,6 +143,7 @@ public partial class PomodoroModuleView : UserControl
 
         UpdateProgressArc(_pomodoro.Phase == PomodoroPhase.Finished ? 1.0 : _pomodoro.ProgressRatio);
         UpdateSetDots();
+        UpdateAmbientVisuals();
         SyncGifPlayback();
     }
 
@@ -187,7 +224,7 @@ public partial class PomodoroModuleView : UserControl
         if (_gifFrameIndex >= _activeFramesPixels.Length) _gifFrameIndex = 0;
         BlitCurrentFrame();
 
-        var shouldAnimate = _pomodoro.IsRunning && _activeFramesPixels.Length > 1;
+        var shouldAnimate = !_isAmbientPickerOpen && _pomodoro.IsRunning && _activeFramesPixels.Length > 1;
         if (shouldAnimate)
         {
             if (!_gifTimer.IsEnabled) _gifTimer.Start();
@@ -368,4 +405,419 @@ public partial class PomodoroModuleView : UserControl
         _saveConfig(newWork, newBreak, newSets);
         RefreshVisuals();
     }
+
+    #region Ambient Sound Pill & 3D Circular Wheel Picker
+
+    private void BuildAmbientWheelItems()
+    {
+        AmbientWheelCanvas.Children.Clear();
+        _wheelItems.Clear();
+
+        foreach (var track in AmbientSoundService.Tracks)
+        {
+            var scale = new ScaleTransform(1.0, 1.0);
+            var dot = new Ellipse
+            {
+                Width = 5,
+                Height = 5,
+                Margin = new Thickness(0, 0, 5, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                Visibility = Visibility.Collapsed
+            };
+            var label = new TextBlock
+            {
+                Text = track.DisplayName,
+                FontSize = 11.5,
+                FontWeight = FontWeights.Medium,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center,
+                TextAlignment = TextAlignment.Center
+            };
+            var panel = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                RenderTransformOrigin = new Point(0.5, 0.5),
+                RenderTransform = scale,
+                Height = 22
+            };
+            panel.Children.Add(dot);
+            panel.Children.Add(label);
+
+            AmbientWheelCanvas.Children.Add(panel);
+            _wheelItems.Add(new WheelItemVisual
+            {
+                Track = track,
+                Container = panel,
+                PlayingDot = dot,
+                Label = label,
+                Scale = scale
+            });
+        }
+
+        SyncWheelIndexToActiveTrack();
+        UpdateWheelLayout();
+    }
+
+    private void SyncWheelIndexToActiveTrack()
+    {
+        if (string.IsNullOrEmpty(_ambient.ActiveTrackId)) return;
+        for (var i = 0; i < AmbientSoundService.Tracks.Count; i++)
+        {
+            if (string.Equals(AmbientSoundService.Tracks[i].Id, _ambient.ActiveTrackId, StringComparison.OrdinalIgnoreCase))
+            {
+                _wheelTargetIndex = i;
+                if (!_isWheelAnimating && !_isDraggingWheel)
+                {
+                    _wheelCurrentOffset = i;
+                }
+                break;
+            }
+        }
+    }
+
+    private void UpdateAmbientVisuals()
+    {
+        var accent = TryFindResource("AccentBrush") as Brush ?? Brushes.MediumPurple;
+        var secondary = TryFindResource("SecondaryTextBrush") as Brush ?? Brushes.Gray;
+        var danger = TryFindResource("DangerBrush") as Brush ?? Brushes.IndianRed;
+        var border = TryFindResource("BorderBrush") as Brush ?? Brushes.Gray;
+
+        var isPlaying = _ambient.IsPlaying;
+        var isMuted = _ambient.IsMuted;
+
+        // Hover action buttons
+        AmbientStopButton.IsEnabled = isPlaying;
+        AmbientMuteButton.IsEnabled = isPlaying;
+        AmbientMuteButton.Content = isMuted ? "\uE74F" : "\uE767";
+        AmbientMuteButton.Foreground = isPlaying && isMuted ? danger : secondary;
+        AmbientMuteButton.ToolTip = isMuted
+            ? Loc.Get("Str_PomoAmbientUnmute", "Sesi Aç")
+            : Loc.Get("Str_PomoAmbientMute", "Sessize Al");
+        AmbientStopButton.ToolTip = Loc.Get("Str_PomoAmbientStop", "Arka Plan Sesini Durdur");
+
+        // Main sound toggle button
+        AmbientToggleButton.Content = (isPlaying && isMuted) ? "\uE74F" : "\uE8D6";
+        AmbientToggleButton.Foreground = (_isAmbientPickerOpen || isPlaying) ? accent : secondary;
+        AmbientToggleButton.ToolTip = _isAmbientPickerOpen
+            ? Loc.Get("Str_PomoAmbientBackToGif", "Animasyona Dön")
+            : Loc.Get("Str_PomoAmbientToggle", "Arka Plan Sesleri");
+        AmbientControlPill.BorderBrush = (_isAmbientPickerOpen || isPlaying) ? accent : border;
+
+        // Refresh localized labels on wheel items
+        foreach (var item in _wheelItems)
+        {
+            item.Label.Text = item.Track.DisplayName;
+        }
+
+        if (_isAmbientPickerOpen)
+        {
+            UpdateWheelLayout();
+        }
+    }
+
+    private void AmbientControlPill_MouseEnter(object sender, MouseEventArgs e)
+    {
+        AnimateHoverActions(expand: true);
+    }
+
+    private void AmbientControlPill_MouseLeave(object sender, MouseEventArgs e)
+    {
+        AnimateHoverActions(expand: false);
+    }
+
+    private void AnimateHoverActions(bool expand)
+    {
+        var duration = TimeSpan.FromMilliseconds(expand ? 180 : 150);
+        IEasingFunction ease = expand
+            ? new CubicEase { EasingMode = EasingMode.EaseOut }
+            : new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+        var widthAnim = new DoubleAnimation
+        {
+            To = expand ? 56.0 : 0.0,
+            Duration = duration,
+            EasingFunction = ease
+        };
+        var opacityAnim = new DoubleAnimation
+        {
+            To = expand ? 1.0 : 0.0,
+            Duration = duration,
+            EasingFunction = ease
+        };
+
+        AmbientHoverActions.BeginAnimation(FrameworkElement.WidthProperty, widthAnim);
+        AmbientHoverActions.BeginAnimation(UIElement.OpacityProperty, opacityAnim);
+    }
+
+    private void AmbientToggleButton_Click(object sender, RoutedEventArgs e)
+    {
+        SetAmbientPickerOpen(!_isAmbientPickerOpen);
+    }
+
+    private void AmbientMuteButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_ambient.IsPlaying) return;
+        _ambient.ToggleMute();
+    }
+
+    private void AmbientStopButton_Click(object sender, RoutedEventArgs e)
+    {
+        _ambient.Stop();
+    }
+
+    private void SetAmbientPickerOpen(bool open)
+    {
+        if (_isAmbientPickerOpen == open) return;
+        _isAmbientPickerOpen = open;
+
+        var dur = TimeSpan.FromMilliseconds(180);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        if (open)
+        {
+            SyncWheelIndexToActiveTrack();
+            _wheelCurrentOffset = _wheelTargetIndex;
+            AmbientPickerContainer.Visibility = Visibility.Visible;
+            UpdateWheelLayout();
+
+            AmbientPickerContainer.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0.0, 1.0, dur) { EasingFunction = ease });
+            PhaseGifImage.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(140)));
+            PhaseBadge.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(140)));
+        }
+        else
+        {
+            StopWheelAnimation();
+            var hideAnim = new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease };
+            hideAnim.Completed += (_, _) =>
+            {
+                if (!_isAmbientPickerOpen)
+                {
+                    AmbientPickerContainer.Visibility = Visibility.Collapsed;
+                }
+            };
+            AmbientPickerContainer.BeginAnimation(UIElement.OpacityProperty, hideAnim);
+
+            PhaseGifImage.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(1.0, dur) { EasingFunction = ease });
+            PhaseBadge.BeginAnimation(UIElement.OpacityProperty,
+                new DoubleAnimation(0.94, dur) { EasingFunction = ease });
+        }
+
+        UpdateAmbientVisuals();
+        SyncGifPlayback();
+    }
+
+    private void AmbientPicker_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Delta == 0) return;
+        e.Handled = true;
+
+        var step = e.Delta > 0 ? -1 : 1;
+        var nextIndex = Math.Clamp(_wheelTargetIndex + step, 0, _wheelItems.Count - 1);
+        if (nextIndex != _wheelTargetIndex || !_ambient.IsPlaying)
+        {
+            SelectWheelIndex(nextIndex, playTrack: true);
+        }
+    }
+
+    private void AmbientPicker_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        var pos = e.GetPosition(AmbientPickerContainer);
+        _isDraggingWheel = true;
+        _dragMoved = false;
+        _dragStartY = pos.Y;
+        _dragStartOffset = _wheelCurrentOffset;
+        StopWheelAnimation();
+        AmbientPickerContainer.CaptureMouse();
+        e.Handled = true;
+    }
+
+    private void AmbientPicker_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (!_isDraggingWheel) return;
+        var pos = e.GetPosition(AmbientPickerContainer);
+        var deltaY = pos.Y - _dragStartY;
+        if (Math.Abs(deltaY) > 4.0)
+        {
+            _dragMoved = true;
+        }
+
+        if (_dragMoved)
+        {
+            const double pixelsPerItem = 34.0;
+            var rawOffset = _dragStartOffset - (deltaY / pixelsPerItem);
+            // Soft rubber-band resistance at the top & bottom ends
+            var maxIdx = _wheelItems.Count - 1;
+            if (rawOffset < 0)
+                rawOffset *= 0.35;
+            else if (rawOffset > maxIdx)
+                rawOffset = maxIdx + (rawOffset - maxIdx) * 0.35;
+
+            _wheelCurrentOffset = rawOffset;
+            UpdateWheelLayout();
+        }
+    }
+
+    private void AmbientPicker_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isDraggingWheel) return;
+        _isDraggingWheel = false;
+        if (AmbientPickerContainer.IsMouseCaptured)
+        {
+            AmbientPickerContainer.ReleaseMouseCapture();
+        }
+
+        if (_dragMoved)
+        {
+            var snapped = Math.Clamp((int)Math.Round(_wheelCurrentOffset), 0, _wheelItems.Count - 1);
+            SelectWheelIndex(snapped, playTrack: true);
+        }
+        else
+        {
+            // Tap/click: figure out which visible slot was clicked relative to center (y = 68)
+            var clickY = e.GetPosition(AmbientPickerContainer).Y;
+            var dy = clickY - 68.0;
+            int step = 0;
+            if (dy < -16.0) step = dy < -46.0 ? -2 : -1;
+            else if (dy > 16.0) step = dy > 46.0 ? 2 : 1;
+
+            var clickedIndex = Math.Clamp(_wheelTargetIndex + step, 0, _wheelItems.Count - 1);
+            if (_ambient.IsMuted && clickedIndex == _wheelTargetIndex && _ambient.IsPlaying)
+            {
+                _ambient.SetMuted(false);
+            }
+            SelectWheelIndex(clickedIndex, playTrack: true);
+        }
+
+        e.Handled = true;
+    }
+
+    private void SelectWheelIndex(int index, bool playTrack)
+    {
+        if (_wheelItems.Count == 0) return;
+        _wheelTargetIndex = Math.Clamp(index, 0, _wheelItems.Count - 1);
+        StartWheelAnimation();
+
+        if (playTrack)
+        {
+            var track = _wheelItems[_wheelTargetIndex].Track;
+            if (!_ambient.IsPlaying || !string.Equals(_ambient.ActiveTrackId, track.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                _ambient.Play(track.Id);
+            }
+        }
+    }
+
+    private void StartWheelAnimation()
+    {
+        if (_isWheelAnimating) return;
+        _isWheelAnimating = true;
+        _lastWheelTick = Stopwatch.GetTimestamp();
+        CompositionTarget.Rendering += OnWheelRendering;
+    }
+
+    private void StopWheelAnimation()
+    {
+        if (!_isWheelAnimating) return;
+        _isWheelAnimating = false;
+        CompositionTarget.Rendering -= OnWheelRendering;
+    }
+
+    private void OnWheelRendering(object? sender, EventArgs e)
+    {
+        if (!_isAmbientPickerOpen || _isDraggingWheel)
+        {
+            StopWheelAnimation();
+            return;
+        }
+
+        var now = Stopwatch.GetTimestamp();
+        var dt = Math.Clamp((double)(now - _lastWheelTick) / Stopwatch.Frequency, 0.001, 0.05);
+        _lastWheelTick = now;
+
+        var diff = _wheelTargetIndex - _wheelCurrentOffset;
+        if (Math.Abs(diff) < 0.002)
+        {
+            _wheelCurrentOffset = _wheelTargetIndex;
+            UpdateWheelLayout();
+            StopWheelAnimation();
+            return;
+        }
+
+        // Smooth exponential critically-damped ease toward target index
+        var factor = 1.0 - Math.Exp(-14.0 * dt);
+        _wheelCurrentOffset += diff * factor;
+        UpdateWheelLayout();
+    }
+
+    private void UpdateWheelLayout()
+    {
+        const double centerX = 68.0;
+        const double centerY = 68.0;
+        const double drumRadius = 57.0;
+        const double anglePerItem = 0.62; // radians per slot (~35.5°)
+
+        var primaryBrush = TryFindResource("PrimaryTextBrush") as Brush ?? Brushes.White;
+        var secondaryBrush = TryFindResource("SecondaryTextBrush") as Brush ?? Brushes.LightGray;
+        var accentBrush = TryFindResource("AccentBrush") as Brush ?? Brushes.MediumPurple;
+
+        for (var i = 0; i < _wheelItems.Count; i++)
+        {
+            var item = _wheelItems[i];
+            var d = i - _wheelCurrentOffset;
+            var absD = Math.Abs(d);
+
+            if (absD > 2.45)
+            {
+                item.Container.Visibility = Visibility.Collapsed;
+                continue;
+            }
+
+            item.Container.Visibility = Visibility.Visible;
+
+            var angle = d * anglePerItem;
+            var cosA = Math.Max(0.0, Math.Cos(angle));
+            var y = centerY + Math.Sin(angle) * drumRadius;
+
+            // Iconic 3D drum perspective: center is crisp & full-size; top/bottom shrink & fade out
+            var scaleX = 0.58 + 0.42 * cosA;
+            var scaleY = 0.42 + 0.58 * cosA;
+            var opacity = Math.Pow(cosA, 1.8);
+
+            var isCenter = absD < 0.45;
+            var isActiveTrack = _ambient.IsPlaying &&
+                                string.Equals(_ambient.ActiveTrackId, item.Track.Id, StringComparison.OrdinalIgnoreCase);
+
+            item.Label.FontWeight = isCenter ? FontWeights.Bold : FontWeights.Medium;
+            item.Label.Foreground = isActiveTrack
+                ? accentBrush
+                : (isCenter ? primaryBrush : secondaryBrush);
+
+            item.PlayingDot.Fill = accentBrush;
+            item.PlayingDot.Visibility = isActiveTrack ? Visibility.Visible : Visibility.Collapsed;
+            item.PlayingDot.Opacity = _ambient.IsMuted ? 0.35 : 1.0;
+
+            item.Scale.ScaleX = scaleX;
+            item.Scale.ScaleY = scaleY;
+            item.Container.Opacity = opacity;
+
+            item.Container.Measure(new Size(124, 24));
+            var itemW = Math.Min(item.Container.DesiredSize.Width, 120);
+            var itemH = item.Container.DesiredSize.Height > 0 ? item.Container.DesiredSize.Height : 22.0;
+
+            Canvas.SetLeft(item.Container, centerX - itemW / 2.0);
+            Canvas.SetTop(item.Container, y - itemH / 2.0);
+            Panel.SetZIndex(item.Container, isCenter ? 5 : (absD < 1.3 ? 3 : 1));
+        }
+
+        WheelUpHint.Opacity = _wheelCurrentOffset > 0.15 ? 0.48 : 0.08;
+        WheelDownHint.Opacity = _wheelCurrentOffset < (_wheelItems.Count - 1.15) ? 0.48 : 0.08;
+    }
+
+    #endregion
 }

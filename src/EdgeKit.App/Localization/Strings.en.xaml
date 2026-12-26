@@ -65,6 +65,17 @@
     <sys:String x:Key="Str_PomoNotifWorkDone">Focus set {0}/{1} finished! Time for a break.</sys:String>
     <sys:String x:Key="Str_PomoNotifBreakDone">Break is over! Starting focus set {0}/{1}.</sys:String>
     <sys:String x:Key="Str_PomoNotifAllDone">Well done! Completed all {0} Pomodoro sets.</sys:String>
+    <sys:String x:Key="Str_PomoAmbientToggle">Ambient Sounds</sys:String>
+    <sys:String x:Key="Str_PomoAmbientBackToGif">Back to Animation</sys:String>
+    <sys:String x:Key="Str_PomoAmbientMute">Mute</sys:String>
+    <sys:String x:Key="Str_PomoAmbientUnmute">Unmute</sys:String>
+    <sys:String x:Key="Str_PomoAmbientStop">Stop Ambient Sound</sys:String>
+    <sys:String x:Key="Str_PomoSoundWhiteNoise">White Noise</sys:String>
+    <sys:String x:Key="Str_PomoSoundBrownNoise">Brown Noise</sys:String>
+    <sys:String x:Key="Str_PomoSoundCafe">Cafe Sound</sys:String>
+    <sys:String x:Key="Str_PomoSoundLofi">Lofi Hiphop</sys:String>
+    <sys:String x:Key="Str_PomoSoundFireplace">Fireplace</sys:String>
+    <sys:String x:Key="Str_PomoSoundRain">Rain</sys:String>
 
     <!-- Media Module -->
     <sys:String x:Key="Str_MediaDefaultSource">Media</sys:String>

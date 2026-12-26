@@ -13,6 +13,7 @@ public sealed class PomodoroModule : IEdgeModule
 {
     private IEdgeKitHost? _host;
     private PomodoroService? _pomodoroService;
+    private AmbientSoundService? _ambientSoundService;
     private int _workMinutes = 25;
     private int _breakMinutes = 5;
     private int _totalSets = 4;
@@ -20,7 +21,7 @@ public sealed class PomodoroModule : IEdgeModule
 
     public string Id => "edge-pomodoro";
     public string DisplayName => "edgePomodoro";
-    public string Version => "2.2.0";
+    public string Version => "2.2.2";
     public int SortOrder => 10;
     public string IconGlyph => "\uE916";
     public ModuleDropletStyle DropletStyle => new("#00105B", "#C9B5E0", "\uE916");
@@ -49,6 +50,7 @@ public sealed class PomodoroModule : IEdgeModule
 
         _pomodoroService = new PomodoroService(_workMinutes, _breakMinutes, _totalSets, _soundEnabled);
         _pomodoroService.PhaseCompleted += OnPhaseCompleted;
+        _ambientSoundService = new AmbientSoundService();
     }
 
     private void OnPhaseCompleted(object? sender, PomodoroPhaseCompletedEventArgs e)
@@ -68,6 +70,10 @@ public sealed class PomodoroModule : IEdgeModule
     public void SetEnabled(bool enabled)
     {
         _pomodoroService?.SetEnabled(enabled);
+        if (!enabled)
+        {
+            _ambientSoundService?.Stop();
+        }
     }
 
     public Color GetBaseColor(AppTheme theme) =>
@@ -85,11 +91,12 @@ public sealed class PomodoroModule : IEdgeModule
 
     public UIElement CreateView()
     {
-        if (_pomodoroService == null || _host == null)
+        if (_pomodoroService == null || _ambientSoundService == null || _host == null)
             throw new InvalidOperationException("PomodoroModule not initialized.");
 
         return new PomodoroModuleView(
             _pomodoroService,
+            _ambientSoundService,
             () => (_workMinutes, _breakMinutes, _totalSets, _soundEnabled),
             (w, b, s) =>
             {
@@ -157,6 +164,12 @@ public sealed class PomodoroModule : IEdgeModule
 
     public void Dispose()
     {
+        if (_ambientSoundService != null)
+        {
+            _ambientSoundService.Dispose();
+            _ambientSoundService = null;
+        }
+
         if (_pomodoroService != null)
         {
             _pomodoroService.PhaseCompleted -= OnPhaseCompleted;
