@@ -21,7 +21,7 @@ public sealed class PomodoroModule : IEdgeModule
 
     public string Id => "edge-pomodoro";
     public string DisplayName => "edgePomodoro";
-    public string Version => "2.2.2";
+    public string Version => "2.2.3";
     public int SortOrder => 10;
     public string IconGlyph => "\uE916";
     public ModuleDropletStyle DropletStyle => new("#00105B", "#C9B5E0", "\uE916");
@@ -51,6 +51,19 @@ public sealed class PomodoroModule : IEdgeModule
         _pomodoroService = new PomodoroService(_workMinutes, _breakMinutes, _totalSets, _soundEnabled);
         _pomodoroService.PhaseCompleted += OnPhaseCompleted;
         _ambientSoundService = new AmbientSoundService();
+        if (double.TryParse(host.GetSetting("PomodoroAmbientVolume"), NumberStyles.Float, CultureInfo.InvariantCulture, out var vol))
+        {
+            _ambientSoundService.SetVolume(vol);
+        }
+        _ambientSoundService.StateChanged += OnAmbientStateChanged;
+    }
+
+    private void OnAmbientStateChanged(object? sender, EventArgs e)
+    {
+        if (_ambientSoundService != null && !_ambientSoundService.IsMuted)
+        {
+            _host?.SetSetting("PomodoroAmbientVolume", _ambientSoundService.Volume.ToString("0.###", CultureInfo.InvariantCulture));
+        }
     }
 
     private void OnPhaseCompleted(object? sender, PomodoroPhaseCompletedEventArgs e)
@@ -166,6 +179,7 @@ public sealed class PomodoroModule : IEdgeModule
     {
         if (_ambientSoundService != null)
         {
+            _ambientSoundService.StateChanged -= OnAmbientStateChanged;
             _ambientSoundService.Dispose();
             _ambientSoundService = null;
         }

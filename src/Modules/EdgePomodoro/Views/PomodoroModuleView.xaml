@@ -85,6 +85,67 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <Style x:Key="AmbientVerticalSliderStyle" TargetType="Slider">
+            <Setter Property="Orientation" Value="Vertical" />
+            <Setter Property="Minimum" Value="0" />
+            <Setter Property="Maximum" Value="1" />
+            <Setter Property="SmallChange" Value="0.05" />
+            <Setter Property="LargeChange" Value="0.1" />
+            <Setter Property="IsMoveToPointEnabled" Value="True" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Width="20" Background="Transparent">
+                            <!-- Track background -->
+                            <Border Width="4"
+                                    CornerRadius="2"
+                                    Background="{DynamicResource BorderBrush}"
+                                    Opacity="0.45"
+                                    HorizontalAlignment="Center"
+                                    Margin="0,5" />
+                            <Track x:Name="PART_Track" Margin="0,5">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Width="4"
+                                                        CornerRadius="2"
+                                                        Background="{DynamicResource AccentBrush}"
+                                                        HorizontalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Focusable="False">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Ellipse Width="11"
+                                                         Height="11"
+                                                         Fill="{DynamicResource AccentBrush}"
+                                                         Stroke="{DynamicResource CardBgBrush}"
+                                                         StrokeThickness="1.5" />
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <Grid>
@@ -120,60 +181,101 @@
                             HorizontalAlignment="Left" />
             </StackPanel>
 
-            <!-- Top-Right: Ambient Sound Pill (expands leftward on hover to reveal Stop & Mute) -->
-            <Border x:Name="AmbientControlPill"
-                    HorizontalAlignment="Right"
-                    VerticalAlignment="Top"
-                    Margin="0,2,2,0"
-                    Height="28"
-                    CornerRadius="14"
-                    Background="{DynamicResource CardBgBrush}"
-                    BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    Padding="1"
-                    Panel.ZIndex="10"
-                    MouseEnter="AmbientControlPill_MouseEnter"
-                    MouseLeave="AmbientControlPill_MouseLeave">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <!-- Hover-revealed Leftward Controls: Stop & Mute -->
-                    <Border x:Name="AmbientHoverActions"
-                            Width="0"
-                            Opacity="0"
-                            ClipToBounds="True">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button x:Name="AmbientStopButton"
-                                    Style="{StaticResource AmbientIconBtnStyle}"
-                                    Margin="2,0,0,0"
-                                    Content="&#xE71A;"
-                                    FontSize="10"
-                                    ToolTip="{DynamicResource Str_PomoAmbientStop}"
-                                    Click="AmbientStopButton_Click" />
-                            <Button x:Name="AmbientMuteButton"
-                                    Style="{StaticResource AmbientIconBtnStyle}"
-                                    Margin="1,0,2,0"
-                                    Content="&#xE767;"
-                                    FontSize="11"
-                                    ToolTip="{DynamicResource Str_PomoAmbientMute}"
-                                    Click="AmbientMuteButton_Click" />
-                            <Border Width="1"
-                                    Height="13"
-                                    Margin="0,0,2,0"
-                                    Background="{DynamicResource BorderBrush}"
-                                    Opacity="0.6" />
-                        </StackPanel>
-                    </Border>
+            <!-- Top-Right: Ambient Sound Pill (expands leftward on hover; Mute reveals vertical app volume bar below) -->
+            <Grid x:Name="AmbientControlRoot"
+                  HorizontalAlignment="Right"
+                  VerticalAlignment="Top"
+                  Margin="0,2,2,0"
+                  Panel.ZIndex="10"
+                  MouseEnter="AmbientControlRoot_MouseEnter"
+                  MouseLeave="AmbientControlRoot_MouseLeave">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <!-- Main Sound Picker Toggle Icon -->
-                    <Button x:Name="AmbientToggleButton"
-                            Style="{StaticResource AmbientIconBtnStyle}"
-                            Width="24"
-                            Height="24"
-                            Content="&#xE8D6;"
-                            FontSize="12"
-                            ToolTip="{DynamicResource Str_PomoAmbientToggle}"
-                            Click="AmbientToggleButton_Click" />
-                </StackPanel>
-            </Border>
+                <Border x:Name="AmbientControlPill"
+                        Grid.Row="0"
+                        HorizontalAlignment="Right"
+                        Height="28"
+                        CornerRadius="14"
+                        Background="{DynamicResource CardBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Padding="1">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <!-- Hover-revealed Leftward Controls: Stop & Mute -->
+                        <Border x:Name="AmbientHoverActions"
+                                Width="0"
+                                Opacity="0"
+                                ClipToBounds="True">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="AmbientStopButton"
+                                        Style="{StaticResource AmbientIconBtnStyle}"
+                                        Margin="2,0,0,0"
+                                        Content="&#xE71A;"
+                                        FontSize="10"
+                                        ToolTip="{DynamicResource Str_PomoAmbientStop}"
+                                        Click="AmbientStopButton_Click" />
+                                <Button x:Name="AmbientMuteButton"
+                                        Style="{StaticResource AmbientIconBtnStyle}"
+                                        Margin="1,0,2,0"
+                                        Content="&#xE767;"
+                                        FontSize="11"
+                                        ToolTip="{DynamicResource Str_PomoAmbientMute}"
+                                        MouseEnter="AmbientMuteButton_MouseEnter"
+                                        MouseLeave="AmbientMuteArea_MouseLeave"
+                                        PreviewMouseWheel="AmbientVolume_PreviewMouseWheel"
+                                        Click="AmbientMuteButton_Click" />
+                                <Border Width="1"
+                                        Height="13"
+                                        Margin="0,0,2,0"
+                                        Background="{DynamicResource BorderBrush}"
+                                        Opacity="0.6" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Main Sound Picker Toggle Icon -->
+                        <Button x:Name="AmbientToggleButton"
+                                Style="{StaticResource AmbientIconBtnStyle}"
+                                Width="24"
+                                Height="24"
+                                Content="&#xE8D6;"
+                                FontSize="12"
+                                ToolTip="{DynamicResource Str_PomoAmbientToggle}"
+                                Click="AmbientToggleButton_Click" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Hover-revealed Vertical App Volume Bar directly below Mute button -->
+                <Border x:Name="AmbientVolumePopup"
+                        Grid.Row="1"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,0,28,0"
+                        Padding="0,3,0,0"
+                        Width="26"
+                        Height="0"
+                        Opacity="0"
+                        ClipToBounds="True"
+                        Background="Transparent"
+                        MouseEnter="AmbientVolumePopup_MouseEnter"
+                        MouseLeave="AmbientMuteArea_MouseLeave"
+                        PreviewMouseWheel="AmbientVolume_PreviewMouseWheel">
+                    <Border CornerRadius="12"
+                            Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            Padding="2,5">
+                        <Slider x:Name="AmbientVolumeSlider"
+                                Style="{StaticResource AmbientVerticalSliderStyle}"
+                                Height="72"
+                                Value="0.7"
+                                HorizontalAlignment="Center"
+                                ValueChanged="AmbientVolumeSlider_ValueChanged" />
+                    </Border>
+                </Border>
+            </Grid>
 
             <!-- Center-Right Balanced Circular Ring filled with Work / Break Pixel-Art GIF or Ambient Wheel -->
             <Grid Width="150"

@@ -37,13 +37,13 @@ public sealed class AmbientSoundService : IDisposable
     private const short BitsPerSample = 16;
     private const int BufferCount = 3;
     private const int BufferSamples = 4096; // ~185 ms per buffer
-    private const float DefaultVolume = 0.85f;
+    private const double DefaultVolume = 0.70;
     private const float GainRampStep = 1.0f / (SampleRate * 0.025f); // ~25ms click-free fade
 
     private readonly object _sync = new();
     private volatile short[]? _activePcm;
     private volatile int _pcmPosition;
-    private volatile float _targetGain = DefaultVolume;
+    private volatile float _targetGain = (float)Math.Pow(DefaultVolume, 1.4);
     private volatile bool _stopRequested;
     private volatile bool _disposed;
 
@@ -53,8 +53,12 @@ public sealed class AmbientSoundService : IDisposable
     public string? ActiveTrackId { get; private set; }
     public bool IsPlaying { get; private set; }
     public bool IsMuted { get; private set; }
+    public double Volume { get; private set; } = DefaultVolume;
 
     public event EventHandler? StateChanged;
+
+    private float ComputeEffectiveGainLocked() =>
+        IsMuted || Volume <= 0.001 ? 0f : (float)Math.Pow(Volume, 1.4);
 
     public void Play(string trackId)
     {
@@ -74,7 +78,7 @@ public sealed class AmbientSoundService : IDisposable
             IsPlaying = true;
             _activePcm = pcm;
             _pcmPosition = 0;
-            _targetGain = IsMuted ? 0f : DefaultVolume;
+            _targetGain = ComputeEffectiveGainLocked();
 
             EnsurePlaybackThreadStartedLocked();
         }
@@ -91,9 +95,26 @@ public sealed class AmbientSoundService : IDisposable
     {
         lock (_sync)
         {
-            if (IsMuted == muted) return;
+            if (!muted && Volume <= 0.001)
+            {
+                Volume = 0.50;
+            }
+            if (IsMuted == muted && _targetGain == ComputeEffectiveGainLocked()) return;
             IsMuted = muted;
-            _targetGain = IsMuted ? 0f : DefaultVolume;
+            _targetGain = ComputeEffectiveGainLocked();
+        }
+
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    public void SetVolume(double volume)
+    {
+        var clamped = Math.Clamp(volume, 0.0, 1.0);
+        lock (_sync)
+        {
+            Volume = clamped;
+            IsMuted = clamped <= 0.001;
+            _targetGain = ComputeEffectiveGainLocked();
         }
 
         StateChanged?.Invoke(this, EventArgs.Empty);

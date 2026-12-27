@@ -37,6 +37,9 @@ public partial class PomodoroModuleView : UserControl
     private double _dragStartY;
     private double _dragStartOffset;
     private bool _dragMoved;
+    private bool _isSyncingVolumeSlider;
+    private bool _isVolumePopupOpen;
+    private readonly DispatcherTimer _hoverCloseTimer;
 
     private sealed class WheelItemVisual
     {
@@ -62,6 +65,9 @@ public partial class PomodoroModuleView : UserControl
         _gifTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _gifTimer.Tick += GifTimer_Tick;
 
+        _hoverCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(75) };
+        _hoverCloseTimer.Tick += HoverCloseTimer_Tick;
+
         BuildAmbientWheelItems();
 
         _pomodoro.StateChanged += OnPomodoroStateChanged;
@@ -83,6 +89,7 @@ public partial class PomodoroModuleView : UserControl
     public void StopAnimations()
     {
         _gifTimer.Stop();
+        _hoverCloseTimer.Stop();
         StopWheelAnimation();
         _pomodoro.StateChanged -= OnPomodoroStateChanged;
         _ambient.StateChanged -= OnAmbientStateChanged;
@@ -489,13 +496,20 @@ public partial class PomodoroModuleView : UserControl
 
         // Hover action buttons
         AmbientStopButton.IsEnabled = isPlaying;
-        AmbientMuteButton.IsEnabled = isPlaying;
+        AmbientMuteButton.IsEnabled = true;
         AmbientMuteButton.Content = isMuted ? "\uE74F" : "\uE767";
-        AmbientMuteButton.Foreground = isPlaying && isMuted ? danger : secondary;
+        AmbientMuteButton.Foreground = isMuted ? danger : (isPlaying ? primaryOrSecondary(accent) : secondary);
         AmbientMuteButton.ToolTip = isMuted
             ? Loc.Get("Str_PomoAmbientUnmute", "Sesi Aç")
             : Loc.Get("Str_PomoAmbientMute", "Sessize Al");
         AmbientStopButton.ToolTip = Loc.Get("Str_PomoAmbientStop", "Arka Plan Sesini Durdur");
+
+        // Sync vertical volume slider without triggering loop
+        _isSyncingVolumeSlider = true;
+        AmbientVolumeSlider.Value = isMuted ? 0.0 : _ambient.Volume;
+        _isSyncingVolumeSlider = false;
+
+        Brush primaryOrSecondary(Brush active) => isPlaying ? active : secondary;
 
         // Main sound toggle button
         AmbientToggleButton.Content = (isPlaying && isMuted) ? "\uE74F" : "\uE8D6";
@@ -517,14 +531,88 @@ public partial class PomodoroModuleView : UserControl
         }
     }
 
-    private void AmbientControlPill_MouseEnter(object sender, MouseEventArgs e)
+    private void AmbientControlRoot_MouseEnter(object sender, MouseEventArgs e)
     {
+        _hoverCloseTimer.Stop();
         AnimateHoverActions(expand: true);
     }
 
-    private void AmbientControlPill_MouseLeave(object sender, MouseEventArgs e)
+    private void AmbientControlRoot_MouseLeave(object sender, MouseEventArgs e)
     {
-        AnimateHoverActions(expand: false);
+        _hoverCloseTimer.Stop();
+        _hoverCloseTimer.Start();
+    }
+
+    private void AmbientMuteButton_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _hoverCloseTimer.Stop();
+        AnimateHoverActions(expand: true);
+        AnimateVolumePopup(open: true);
+    }
+
+    private void AmbientVolumePopup_MouseEnter(object sender, MouseEventArgs e)
+    {
+        _hoverCloseTimer.Stop();
+        AnimateHoverActions(expand: true);
+        AnimateVolumePopup(open: true);
+    }
+
+    private void AmbientMuteArea_MouseLeave(object sender, MouseEventArgs e)
+    {
+        _hoverCloseTimer.Stop();
+        _hoverCloseTimer.Start();
+    }
+
+    private void HoverCloseTimer_Tick(object? sender, EventArgs e)
+    {
+        _hoverCloseTimer.Stop();
+
+        var overMuteOrVolume = AmbientMuteButton.IsMouseOver || AmbientVolumePopup.IsMouseOver || AmbientVolumeSlider.IsMouseCaptureWithin;
+        if (!overMuteOrVolume && _isVolumePopupOpen)
+        {
+            AnimateVolumePopup(open: false);
+        }
+
+        var overRoot = AmbientControlRoot.IsMouseOver || AmbientVolumeSlider.IsMouseCaptureWithin;
+        if (!overRoot)
+        {
+            AnimateHoverActions(expand: false);
+            if (_isVolumePopupOpen)
+            {
+                AnimateVolumePopup(open: false);
+            }
+        }
+    }
+
+    private void AnimateVolumePopup(bool open)
+    {
+        if (_isVolumePopupOpen == open) return;
+        _isVolumePopupOpen = open;
+
+        var duration = TimeSpan.FromMilliseconds(open ? 170 : 140);
+        IEasingFunction ease = open
+            ? new CubicEase { EasingMode = EasingMode.EaseOut }
+            : new CubicEase { EasingMode = EasingMode.EaseInOut };
+
+        AmbientVolumePopup.BeginAnimation(FrameworkElement.HeightProperty,
+            new DoubleAnimation { To = open ? 86.0 : 0.0, Duration = duration, EasingFunction = ease });
+        AmbientVolumePopup.BeginAnimation(UIElement.OpacityProperty,
+            new DoubleAnimation { To = open ? 1.0 : 0.0, Duration = duration, EasingFunction = ease });
+    }
+
+    private void AmbientVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_isSyncingVolumeSlider) return;
+        _ambient.SetVolume(e.NewValue);
+    }
+
+    private void AmbientVolume_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (e.Delta == 0) return;
+        e.Handled = true;
+        var current = _ambient.IsMuted ? 0.0 : _ambient.Volume;
+        var delta = e.Delta > 0 ? 0.06 : -0.06;
+        _ambient.SetVolume(Math.Clamp(current + delta, 0.0, 1.0));
     }
 
     private void AnimateHoverActions(bool expand)
@@ -558,7 +646,6 @@ public partial class PomodoroModuleView : UserControl
 
     private void AmbientMuteButton_Click(object sender, RoutedEventArgs e)
     {
-        if (!_ambient.IsPlaying) return;
         _ambient.ToggleMute();
     }
 
