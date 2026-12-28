@@ -56,7 +56,6 @@ public partial class PomodoroModuleView : UserControl
         Func<(int Work, int Break, int Sets, bool Sound)> getConfig,
         Action<int, int, int> saveConfig)
     {
-        InitializeComponent();
         _pomodoro = pomodoro;
         _ambient = ambient;
         _getConfig = getConfig;
@@ -67,6 +66,10 @@ public partial class PomodoroModuleView : UserControl
 
         _hoverCloseTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(75) };
         _hoverCloseTimer.Tick += HoverCloseTimer_Tick;
+
+        _isSyncingVolumeSlider = true;
+        InitializeComponent();
+        _isSyncingVolumeSlider = false;
 
         BuildAmbientWheelItems();
 
@@ -602,7 +605,7 @@ public partial class PomodoroModuleView : UserControl
 
     private void AmbientVolumeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_isSyncingVolumeSlider) return;
+        if (_isSyncingVolumeSlider || _ambient == null) return;
         _ambient.SetVolume(e.NewValue);
     }
 

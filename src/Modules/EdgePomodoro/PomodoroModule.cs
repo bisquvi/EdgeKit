@@ -21,7 +21,7 @@ public sealed class PomodoroModule : IEdgeModule
 
     public string Id => "edge-pomodoro";
     public string DisplayName => "edgePomodoro";
-    public string Version => "2.2.3";
+    public string Version => "2.2.4";
     public int SortOrder => 10;
     public string IconGlyph => "\uE916";
     public ModuleDropletStyle DropletStyle => new("#00105B", "#C9B5E0", "\uE916");
